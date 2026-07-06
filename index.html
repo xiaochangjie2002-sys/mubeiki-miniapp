@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>木北记 — 北欧胡桃木边几</title>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6b4226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="木北记">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FBF8F4; --warm-white: #F5F0EB;
+  --walnut: #6B4226; --walnut-light: #8B6240;
+  --brass: #C4A265; --brass-pale: #E8D5B0;
+  --charcoal: #2C2C2C; --text-secondary: #7A7368;
+  --text-tertiary: #ADA599; --border: #E8E2D9;
+  --danger: #C0392B; --success: #27AE60; --accent: #D4883C;
+  --shadow-sm: 0 1px 3px rgba(44,44,44,0.06);
+  --shadow-md: 0 4px 16px rgba(44,44,44,0.08);
+  --shadow-lg: 0 12px 40px rgba(44,44,44,0.12);
+  --radius-xs: 6px; --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px;
+  --max-w: 480px; --tab-h: 56px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #E8E2D9; color: var(--charcoal);
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+  display: flex; justify-content: center;
+}
+.app-shell { width: 100%; max-width: var(--max-w); min-height: 100dvh; position: relative; background: var(--cream); overflow: hidden; }
+::-webkit-scrollbar { width: 0; }
+
+/* ═══════════ TAB PAGES ═══════════ */
+.tab-page {
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--tab-h);
+  overflow-y: auto; overflow-x: hidden; background: var(--cream);
+  opacity: 0; pointer-events: none; z-index: 1;
+  transition: opacity 0.25s ease;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.tab-page.active { opacity: 1; pointer-events: auto; }
+
+/* ═══════════ OVERLAYS ═══════════ */
+.overlay {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%) translateX(100%);
+  width: 100%; max-width: var(--max-w); height: 100dvh;
+  overflow-y: auto; overflow-x: hidden; background: var(--cream); z-index: 200;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.overlay.open { transform: translateX(-50%) translateX(0); }
+
+/* ═══════════ TAB BAR ═══════════ */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: var(--tab-h);
+  background: rgba(251,248,244,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border); z-index: 100;
+  display: flex; align-items: stretch;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.tab-bar.hidden { display: none; }
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; cursor: pointer; border: none; background: none;
+  font-family: inherit; position: relative; -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s; color: var(--text-tertiary);
+}
+.tab-item.active { color: var(--walnut); }
+.tab-item svg { width: 22px; height: 22px; transition: transform 0.2s; }
+.tab-item:active svg { transform: scale(0.85); }
+.tab-item .tab-label { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.02em; }
+.tab-badge {
+  position: absolute; top: 2px; right: 50%; transform: translateX(18px);
+  min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--danger); color: white; font-size: 0.6rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 4px; opacity: 0; transform-origin: center;
+  transition: opacity 0.3s, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tab-badge.show { opacity: 1; }
+
+/* ═══════════ HOME TAB ═══════════ */
+.home-nav {
+  position: sticky; top: 0; z-index: 50; background: rgba(245,240,235,0.85);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+}
+.home-logo { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 700; color: var(--walnut); letter-spacing: 0.04em; }
+.home-settings {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.7); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s; box-shadow: var(--shadow-sm);
+}
+.home-settings:active { transform: scale(0.9) rotate(60deg); }
+.home-settings svg { width: 16px; height: 16px; color: var(--text-secondary); }
+
+/* ── Carousel ── */
+.home-hero-wrap {
+  position: relative; width: 100%; aspect-ratio: 4/5;
+  overflow: hidden; cursor: pointer; margin-bottom: 24px;
+  touch-action: pan-y; -webkit-user-select:none; user-select:none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.home-hero-wrap::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(0,0,0,0.08) 0%,
+    transparent 25%,
+    transparent 55%,
+    rgba(44,44,44,0.35) 100%
+  ); pointer-events: none; z-index: 1;
+}
+.carousel-track {
+  display: flex; height: 100%; transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+.carousel-slide {
+  min-width: 100%; height: 100%; flex-shrink: 0; position: relative;
+  overflow: hidden;
+}
+.carousel-slide img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: opacity 0.4s ease, transform 6s ease;
+}
+.carousel-slide.active img {
+  animation: kenBurns 6s ease forwards;
+}
+@keyframes kenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+
+/* ── Slide counter ── */
+.carousel-counter {
+  position: absolute; top: 14px; right: 14px; z-index: 3;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 100px; padding: 3px 12px;
+  font-size: 0.7rem; font-weight: 600; color: white;
+  letter-spacing: 0.04em;
+}
+
+/* ── Carousel Dots ── */
+.carousel-dots {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; z-index: 3; align-items: center;
+}
+.carousel-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.5); cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.carousel-dot.active {
+  width: 28px; border-radius: 4px; background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* ── Carousel Progress Bar ── */
+.carousel-progress {
+  position: absolute; bottom: 0; left: 0; height: 3px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.9), var(--brass-pale));
+  z-index: 3; border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+/* ── Carousel Arrows (desktop only) ── */
+.carousel-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  cursor: pointer; display: none; align-items: center; justify-content: center;
+  color: white; transition: all 0.3s ease;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+.carousel-arrow:hover {
+  background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.4);
+  transform: translateY(-50%) scale(1.08); box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.carousel-arrow:active { transform: translateY(-50%) scale(0.92); }
+.carousel-arrow svg { width: 20px; height: 20px; }
+.carousel-arrow.left { left: 16px; }
+.carousel-arrow.right { right: 16px; }
+@media (hover: hover) and (pointer: fine) { .carousel-arrow { display: flex; } }
+
+/* ── Carousel Label (overlay on hero images) ── */
+.home-hero-label {
+  position: absolute;
+  bottom: 56px;
+  right: 16px;
+  left: auto;
+  top: auto;
+  z-index: 4;
+  pointer-events: none;
+  text-align: right;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+}
+.home-hero-label .label-tag {
+  display: inline-block; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: white;
+  background: rgba(139,109,79,0.78);
+  padding: 5px 12px; border-radius: 100px; margin-bottom: 8px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+.home-hero-label .label-title {
+  font-family: 'Noto Serif SC', serif; font-size: 1.48rem; font-weight: 700;
+  color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.3); line-height: 1.35;
+  text-align: right;
+}
+.home-hero-label .label-arrow {
+  display: inline-flex; align-items: center; justify-content: flex-end;
+  gap: 6px; margin-top: 10px;
+  font-size: 0.78rem; color: rgba(255,255,255,0.95); font-weight: 500;
+  background: rgba(0,0,0,0.22); padding: 6px 14px; border-radius: 100px;
+  border: 1px solid rgba(255,255,255,0.2);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.label-arrow svg { animation: bounceRight 1.5s ease-in-out infinite; }
+@keyframes bounceRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)} }
+
+.home-section { padding: 0 20px 28px; }
+.home-section-title { font-family: 'Noto Serif SC', serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.home-section-title::before { content: ''; width: 3px; height: 18px; background: var(--walnut); border-radius: 2px; }
+
+.feature-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feature-card { background: white; border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow-sm); transition: transform 0.2s; }
+.feature-card:active { transform: scale(0.97); }
+.feature-icon { font-size: 1.4rem; margin-bottom: 8px; }
+.feature-card h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--charcoal); }
+.feature-card p { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+
+.preview-strip { margin: 0 20px 24px; background: white; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); cursor: pointer; transition: transform 0.2s; }
+.preview-strip:active { transform: scale(0.98); }
+.preview-strip-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.preview-strip-body { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+.preview-strip-text h3 { font-family: 'Noto Serif SC', serif; font-size: 0.95rem; font-weight: 600; }
+.preview-strip-text span { font-size: 0.75rem; color: var(--text-secondary); }
+.preview-strip-price { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; font-weight: 700; color: var(--walnut); }
+
+/* ═══════════ CATEGORIES TAB ═══════════ */
+.cat-header { padding: 16px 20px 12px; }
+.cat-header h2 { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; }
+.cat-search {
+  display: flex; align-items: center; gap: 8px; background: white;
+  border-radius: 100px; padding: 10px 16px; box-shadow: var(--shadow-sm);
+  cursor: pointer; color: var(--text-tertiary);
+}
+.cat-search svg { width: 16px; height: 16px; flex-shrink: 0; }
+.cat-search span { font-size: 0.82rem; }
+
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 20px 20px; }
+.cat-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 18px 8px; background: white; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-card:active { transform: scale(0.94); }
+.cat-card .cat-icon { font-size: 1.8rem; }
+.cat-card .cat-name { font-size: 0.72rem; font-weight: 500; color: var(--charcoal); text-align: center; }
+
+.cat-card .cat-count { font-size: 0.64rem; color: var(--text-tertiary); }
+
+.cat-product-section { padding: 0 20px 24px; }
+.cat-section-title { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.cat-section-title::before { content: ''; width: 3px; height: 16px; background: var(--walnut); border-radius: 2px; }
+.cat-product-list { display: flex; flex-direction: column; gap: 8px; }
+.cat-empty { text-align: center; padding: 24px 20px; color: var(--text-tertiary); font-size: 0.82rem; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px dashed var(--border); }
+.cat-empty-icon { font-size: 2rem; margin-bottom: 6px; opacity: 0.5; }
+
+.cat-product-card {
+  display: flex; gap: 12px; background: white; border-radius: var(--radius-sm);
+  padding: 12px; box-shadow: var(--shadow-sm); cursor: pointer; margin-bottom: 10px;
+  transition: transform 0.2s; align-items: center;
+}
+.cat-product-card:active { transform: scale(0.98); }
+.cat-product-thumb { width: 72px; height: 72px; border-radius: var(--radius-xs); object-fit: cover; flex-shrink: 0; }
+.cat-product-info { flex: 1; min-width: 0; }
+.cat-product-info h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+.cat-product-info .cat-product-desc { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-product-info .cat-product-price { font-family: 'Noto Serif SC', serif; font-size: 0.95rem; font-weight: 700; color: var(--walnut); }
+.cat-product-arrow { color: var(--text-tertiary); flex-shrink: 0; }
+
+/* ═══════════ CART TAB ═══════════ */
+.cart-header { padding: 16px 20px 0; }
+.cart-header h2 { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 700; }
+.cart-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 40px; text-align: center;
+}
+.cart-empty-icon { font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6; }
+.cart-empty h3 { font-family: 'Noto Serif SC', serif; font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.cart-empty p { font-size: 0.8rem; color: var(--text-tertiary); margin-bottom: 20px; }
+.cart-empty-btn {
+  padding: 10px 32px; border-radius: 100px; border: 1.5px solid var(--walnut);
+  background: transparent; color: var(--walnut); font-family: inherit; font-size: 0.85rem; font-weight: 500;
+  cursor: pointer; transition: background 0.2s;
+}
+.cart-empty-btn:hover { background: rgba(107,66,38,0.06); }
+
+.cart-list { padding: 0 20px 100px; }
+.cart-item {
+  display: flex; gap: 12px; background: white; border-radius: var(--radius-sm);
+  padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm); align-items: center;
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.cart-item-thumb { width: 68px; height: 68px; border-radius: var(--radius-xs); object-fit: cover; flex-shrink: 0; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 2px; }
+.cart-item-info .cart-item-variant { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 6px; }
+.cart-item-price { font-family: 'Noto Serif SC', serif; font-size: 0.9rem; font-weight: 700; color: var(--walnut); }
+.cart-item-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.cart-qty-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+  background: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; color: var(--charcoal); transition: all 0.15s;
+  font-family: inherit; line-height: 1;
+}
+.cart-qty-btn:active { background: var(--warm-white); }
+.cart-qty-num { font-size: 0.85rem; font-weight: 500; min-width: 20px; text-align: center; }
+.cart-item-del {
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary); transition: color 0.2s;
+}
+.cart-item-del:hover { color: var(--danger); }
+
+.cart-bottom {
+  position: sticky; bottom: 0; z-index: 10;
+  background: rgba(251,248,244,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border); padding: 14px 20px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0));
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-total-label { font-size: 0.8rem; color: var(--text-secondary); }
+.cart-total-price { font-family: 'Noto Serif SC', serif; font-size: 1.2rem; font-weight: 700; color: var(--walnut); }
+.cart-checkout-btn {
+  padding: 10px 28px; border-radius: 100px; border: none;
+  background: var(--walnut); color: white; font-family: inherit;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer; letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.2s;
+}
+.cart-checkout-btn:active { transform: scale(0.96); background: var(--walnut-light); }
+.cart-checkout-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ═══════════ PROFILE TAB ═══════════ */
+.profile-header {
+  background: linear-gradient(135deg, var(--walnut) 0%, var(--walnut-light) 100%);
+  padding: 32px 20px 28px; color: white; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.profile-avatar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.profile-avatar {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgba(255,255,255,0.4);
+}
+.profile-avatar svg { width: 28px; height: 28px; color: white; }
+.profile-user-info { flex: 1; }
+.profile-user-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 2px; }
+.profile-user-info .profile-tag {
+  display: inline-block; font-size: 0.65rem; padding: 2px 10px;
+  background: rgba(255,255,255,0.2); border-radius: 100px;
+}
+.profile-stats { display: flex; gap: 0; }
+.profile-stat {
+  flex: 1; text-align: center; cursor: pointer;
+  padding: 8px 0; border-radius: var(--radius-xs); transition: background 0.2s;
+}
+.profile-stat:hover { background: rgba(255,255,255,0.1); }
+.profile-stat .stat-num { font-size: 1.1rem; font-weight: 700; }
+.profile-stat .stat-label { font-size: 0.65rem; opacity: 0.8; margin-top: 2px; }
+
+.profile-menu { padding: 12px 20px; }
+.profile-menu-group { margin-bottom: 12px; }
+.profile-menu-group-title { font-size: 0.7rem; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 4px 6px; }
+.profile-menu-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px;
+  background: white; border-radius: var(--radius-xs); cursor: pointer;
+  margin-bottom: 4px; box-shadow: var(--shadow-sm); transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.profile-menu-item:active { transform: scale(0.98); }
+.profile-menu-item:first-of-type { border-radius: var(--radius-sm) var(--radius-sm) var(--radius-xs) var(--radius-xs); }
+.profile-menu-item:last-of-type { border-radius: var(--radius-xs) var(--radius-xs) var(--radius-sm) var(--radius-sm); margin-bottom: 0; }
+.profile-menu-icon { width: 36px; height: 36px; border-radius: var(--radius-xs); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem; }
+.profile-menu-icon.order { background: #FFF0E5; }
+.profile-menu-icon.address { background: #E8F4FD; }
+.profile-menu-icon.fav { background: #FDE8EC; }
+.profile-menu-icon.help { background: #ECF8EC; }
+.profile-menu-icon.admin { background: #F5F0EB; }
+.profile-menu-icon.about { background: #F3EEFF; }
+.profile-menu-text { flex: 1; font-size: 0.88rem; font-weight: 500; }
+.profile-menu-arrow { color: var(--text-tertiary); }
+.profile-menu-badge { font-size: 0.7rem; color: var(--text-tertiary); margin-right: 4px; }
+
+/* ═══════════ PRODUCT DETAIL OVERLAY ═══════════ */
+.pdp-nav {
+  position: sticky; top: 0; z-index: 210; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(251,248,244,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.pdp-nav-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.85); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm); transition: transform 0.2s;
+}
+.pdp-nav-btn:active { transform: scale(0.92); }
+.pdp-nav-btn svg { width: 18px; height: 18px; color: var(--charcoal); }
+.pdp-nav-btn.favorited svg { color: var(--danger); }
+.pdp-nav-btn.favorited svg path { fill: var(--danger); stroke: var(--danger); }
+
+.pdp-hero { position: relative; width: 100%; aspect-ratio: 1/1; overflow: hidden; background: var(--warm-white); }
+.pdp-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pdp-badge {
+  position: absolute; top: 68px; left: 16px;
+  background: rgba(44,44,44,0.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: white; font-size: 0.75rem; font-weight: 500; padding: 4px 12px; border-radius: 100px;
+}
+.pdp-info { padding: 20px 20px 0; }
+.pdp-brand { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.pdp-title { font-family: 'Noto Serif SC', serif; font-size: 1.4rem; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+.pdp-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; }
+.pdp-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 20px; }
+.pdp-price-current { font-family: 'Noto Serif SC', serif; font-size: 1.6rem; font-weight: 700; color: var(--walnut); }
+.pdp-price-original { font-size: 0.9rem; color: var(--text-tertiary); text-decoration: line-through; }
+.pdp-price-tag { font-size: 0.75rem; font-weight: 500; color: var(--danger); background: rgba(192,57,43,0.08); padding: 2px 8px; border-radius: 100px; }
+
+.pdp-divider { height: 1px; background: var(--border); margin: 20px; }
+.pdp-section { padding: 0 20px 20px; }
+.pdp-section-title { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.pdp-section-title::before { content: ''; width: 3px; height: 16px; background: var(--walnut); border-radius: 2px; }
+
+.variant-row { display: flex; gap: 12px; }
+.variant-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: opacity 0.2s; }
+.variant-item:active { opacity: 0.8; }
+.variant-swatch { width: 48px; height: 48px; border-radius: var(--radius-sm); border: 2px solid transparent; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: var(--shadow-sm); }
+.variant-item.active .variant-swatch { border-color: var(--walnut); box-shadow: 0 0 0 3px rgba(107,66,38,0.15); }
+.swatch-walnut { background: linear-gradient(135deg, #6B4226, #8B6240); }
+.swatch-oak    { background: linear-gradient(135deg, #D4B896, #C4A882); }
+.swatch-black  { background: linear-gradient(135deg, #3A3A3A, #555); }
+.variant-label { font-size: 0.7rem; color: var(--text-secondary); font-weight: 500; }
+
+.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spec-card { background: white; border-radius: var(--radius-sm); padding: 14px; box-shadow: var(--shadow-sm); }
+.spec-label { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.spec-value { font-size: 0.95rem; font-weight: 500; }
+
+.desc-block { background: white; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); overflow: hidden; }
+.desc-item { border-bottom: 1px solid var(--border); }
+.desc-item:last-child { border-bottom: none; }
+.desc-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+.desc-header:hover { color: var(--walnut); }
+.desc-arrow { width: 18px; height: 18px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); color: var(--text-tertiary); }
+.desc-item.open .desc-arrow { transform: rotate(180deg); }
+.desc-body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.desc-item.open .desc-body { max-height: 500px; }
+.desc-body-inner { padding: 0 16px 16px; font-size: 0.85rem; line-height: 1.7; color: var(--text-secondary); }
+
+.pdp-bottom {
+  position: sticky; bottom: 0; z-index: 50;
+  background: rgba(251,248,244,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border); padding: 12px 20px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex; gap: 10px; align-items: center;
+}
+.btn-cart {
+  flex-shrink: 0; width: 48px; height: 48px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--walnut); background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; transition: background 0.2s;
+}
+.btn-cart:hover { background: rgba(107,66,38,0.06); }
+.btn-cart:active { transform: scale(0.95); }
+.btn-cart svg { width: 20px; height: 20px; color: var(--walnut); }
+.cart-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); opacity: 0; transform: scale(0); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.cart-dot.show { opacity: 1; transform: scale(1); }
+.btn-buy {
+  flex: 1; height: 48px; border-radius: var(--radius-sm); border: none;
+  background: var(--walnut); color: white;
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; font-weight: 600;
+  letter-spacing: 0.02em; cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-buy:hover { background: var(--walnut-light); }
+.btn-buy:active { transform: scale(0.97); }
+
+/* ═══════════ ADMIN OVERLAY ═══════════ */
+.admin-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(251,248,244,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  display: flex; align-items: center; padding: 14px 20px;
+  border-bottom: 1px solid var(--border); gap: 12px;
+}
+.admin-back { width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.admin-back svg { width: 20px; height: 20px; color: var(--charcoal); }
+.admin-title { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 600; flex: 1; }
+.admin-reset-all {
+  font-size: 0.75rem; color: var(--danger); background: none; border: 1px solid rgba(192,57,43,0.3);
+  border-radius: var(--radius-xs); padding: 5px 12px; cursor: pointer; font-family: inherit;
+  transition: background 0.2s;
+}
+.admin-reset-all:hover { background: rgba(192,57,43,0.06); }
+
+.admin-tabs { display: flex; gap: 4px; padding: 12px 16px; overflow-x: auto; }
+.admin-tab {
+  flex-shrink: 0; padding: 7px 16px; border-radius: 100px;
+  font-size: 0.78rem; font-weight: 500; cursor: pointer; border: none;
+  font-family: inherit; transition: all 0.2s;
+  background: transparent; color: var(--text-secondary);
+}
+.admin-tab.active { background: var(--walnut); color: white; box-shadow: var(--shadow-sm); }
+
+.admin-section { padding: 20px 20px 24px; border-bottom: 1px solid var(--border); display: none; }
+.admin-section.visible { display: block; }
+.admin-section h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.admin-section .hint { font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 14px; }
+
+.admin-preview { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 14px; background: var(--warm-white); box-shadow: var(--shadow-sm); }
+
+.upload-zone { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-btn {
+  height: 38px; padding: 0 16px; border-radius: var(--radius-xs);
+  font-size: 0.82rem; font-weight: 500; cursor: pointer; border: none;
+  font-family: inherit; transition: transform 0.2s, opacity 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.admin-btn:active { transform: scale(0.96); }
+.admin-btn.primary { background: var(--walnut); color: white; }
+.admin-btn.secondary { background: white; color: var(--charcoal); border: 1px solid var(--border); }
+.admin-btn.danger { background: white; color: var(--danger); border: 1px solid rgba(192,57,43,0.3); }
+.admin-btn.save { background: var(--success); color: white; }
+
+input[type="file"] { display: none; }
+
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary);
+  margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.form-group input, .form-group textarea {
+  width: 100%; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-xs);
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem;
+  color: var(--charcoal); background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--walnut);
+  box-shadow: 0 0 0 3px rgba(107,66,38,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.admin-card {
+  background: var(--warm-white); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 12px;
+  border: 1px solid var(--border); box-shadow: var(--shadow-xs);
+}
+.admin-card:last-child { margin-bottom: 4px; }
+.admin-card-label {
+  font-size: 0.73rem; font-weight: 600; color: var(--walnut);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.admin-card .form-group { margin-bottom: 0; }
+.admin-card .form-row { margin-bottom: 10px; }
+.admin-card .form-row:last-child { margin-bottom: 0; }
+.admin-card .form-group:last-child { margin-bottom: 0; }
+
+/* ═══════════ TOAST ═══════════ */
+.toast {
+  position: fixed; top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: var(--charcoal); color: white;
+  padding: 10px 24px; border-radius: 100px;
+  font-size: 0.85rem; font-weight: 500; z-index: 500;
+  white-space: nowrap; pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ═══════════ LOGIN OVERLAY ═══════════ */
+.login-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(44,44,44,0.55); z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.login-overlay.open { opacity: 1; pointer-events: auto; }
+
+.login-card {
+  width: calc(100% - 48px); max-width: 360px;
+  background: var(--cream); border-radius: var(--radius-lg);
+  padding: 36px 28px 28px; box-shadow: var(--shadow-lg);
+  transform: translateY(24px) scale(0.96);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.login-overlay.open .login-card { transform: translateY(0) scale(1); }
+
+.login-card-icon {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--walnut), var(--walnut-light));
+  margin: 0 auto 18px; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1.5rem; box-shadow: 0 8px 24px rgba(107,66,38,0.3);
+}
+.login-card h3 {
+  font-family: 'Noto Serif SC', serif; font-size: 1.15rem; font-weight: 700;
+  text-align: center; margin-bottom: 4px; color: var(--charcoal);
+}
+.login-card .login-subtitle { font-size: 0.78rem; color: var(--text-secondary); text-align: center; margin-bottom: 24px; }
+
+.login-input-group {
+  position: relative; margin-bottom: 16px;
+}
+.login-input-group input {
+  width: 100%; height: 48px; padding: 0 48px 0 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.92rem;
+  color: var(--charcoal); background: white;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.login-input-group input:focus {
+  border-color: var(--walnut);
+  box-shadow: 0 0 0 3px rgba(107,66,38,0.1);
+}
+.login-input-group input.error { border-color: var(--danger); animation: shake 0.4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.login-input-group .toggle-pw {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: none; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary); transition: color 0.2s;
+}
+.login-input-group .toggle-pw:hover { color: var(--text-secondary); }
+
+.login-error {
+  font-size: 0.75rem; color: var(--danger); text-align: center;
+  min-height: 20px; margin-bottom: 4px; opacity: 0; transition: opacity 0.25s;
+}
+.login-error.show { opacity: 1; }
+
+.login-submit {
+  width: 100%; height: 48px; border-radius: var(--radius-sm); border: none;
+  background: var(--walnut); color: white;
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.04em;
+  transition: background 0.2s, transform 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.login-submit:active { transform: scale(0.97); background: var(--walnut-light); }
+.login-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.login-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: rgba(0,0,0,0.06); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s; color: var(--text-secondary);
+}
+.login-close:hover { background: rgba(0,0,0,0.1); }
+.login-close svg { width: 16px; height: 16px; }
+
+/* ═══════════ CHANGE PASSWORD MODAL ═══════════ */
+.pw-modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(44,44,44,0.5); z-index: 400;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.pw-modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.pw-modal {
+  width: calc(100% - 48px); max-width: 360px;
+  background: var(--cream); border-radius: var(--radius-lg);
+  padding: 28px 24px 24px; box-shadow: var(--shadow-lg);
+  transform: translateY(16px); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+.pw-modal-overlay.open .pw-modal { transform: translateY(0); }
+.pw-modal h3 { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; text-align: center; }
+.pw-modal .form-group { margin-bottom: 12px; }
+.pw-modal .form-group label { font-size: 0.72rem; }
+.pw-modal .form-group input { height: 44px; font-size: 0.9rem; }
+.pw-modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+.pw-modal-btns button { flex: 1; height: 42px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; border: none; transition: transform 0.15s; }
+.pw-modal-btns button:active { transform: scale(0.96); }
+.pw-modal-btn-cancel { background: white; color: var(--charcoal); border: 1px solid var(--border); }
+.pw-modal-btn-confirm { background: var(--walnut); color: white; }
+
+/* ═══════════ AI CHAT ═══════════ */
+.chat-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: #faf7f2; z-index: 100; display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+}
+.chat-overlay.open { transform: translateX(0); }
+.chat-header {
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+  background: white; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.chat-back {
+  width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--warm-white);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background 0.2s; flex-shrink: 0;
+}
+.chat-back:active { background: var(--border); }
+.chat-header-info { flex: 1; display: flex; align-items: center; gap: 10px; }
+.chat-header-avatar {
+  width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #6b4226, #a67c52);
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+}
+.chat-header-title { font-size: 0.9rem; font-weight: 600; color: var(--charcoal); }
+.chat-header-status { font-size: 0.72rem; color: #52c41a; display: flex; align-items: center; gap: 4px; }
+.online-dot { width: 7px; height: 7px; border-radius: 50%; background: #52c41a; display: inline-block; animation: onlinePulse 2s infinite; }
+@keyframes onlinePulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.chat-clear {
+  width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 1rem; transition: background 0.2s; flex-shrink: 0;
+}
+.chat-clear:active { background: var(--warm-white); }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.chat-time-divider {
+  text-align: center; font-size: 0.7rem; color: var(--text-tertiary); margin: 4px 0;
+}
+.chat-msg { max-width: 82%; display: flex; flex-direction: column; gap: 4px; animation: chatFadeIn 0.3s ease; }
+@keyframes chatFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.chat-msg.user { align-self: flex-end; align-items: flex-end; }
+.chat-msg.ai { align-self: flex-start; align-items: flex-start; }
+.chat-bubble {
+  padding: 10px 14px; border-radius: 16px; font-size: 0.88rem; line-height: 1.6;
+  word-break: break-word; position: relative;
+}
+.chat-msg.user .chat-bubble {
+  background: var(--walnut); color: white; border-bottom-right-radius: 6px;
+}
+.chat-msg.ai .chat-bubble {
+  background: white; color: var(--charcoal); border-bottom-left-radius: 6px;
+  border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.chat-msg-time { font-size: 0.66rem; color: var(--text-tertiary); padding: 0 4px; }
+
+.chat-typing {
+  display: none; align-self: flex-start; padding: 10px 16px;
+  background: white; border-radius: 16px; border-bottom-left-radius: 6px;
+  border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  gap: 4px; margin-top: 4px;
+}
+.chat-typing.active { display: flex; }
+.chat-typing-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary);
+  animation: typingBounce 1.2s infinite;
+}
+.chat-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,60%,100%{transform: translateY(0)} 30%{transform: translateY(-6px)} }
+
+.chat-input-bar {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  background: white; border-top: 1px solid var(--border);
+  position: sticky; bottom: 0; box-shadow: 0 -1px 4px rgba(0,0,0,0.04);
+}
+.chat-input {
+  flex: 1; height: 40px; border-radius: 20px; border: 1px solid var(--border);
+  padding: 0 16px; font-size: 0.88rem; font-family: inherit; outline: none;
+  background: var(--warm-white); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.chat-input:focus { border-color: var(--walnut); box-shadow: 0 0 0 3px rgba(107,66,38,0.08); }
+.chat-send-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: var(--walnut); color: white;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; transition: transform 0.15s, opacity 0.2s;
+}
+.chat-send-btn:active { transform: scale(0.92); }
+.chat-send-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ═══════════ NEW PRODUCT WIZARD ═══════════ */
+.wizard-steps { display: flex; padding: 16px 20px; gap: 0; position: relative; }
+.wizard-step-dot {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  position: relative; z-index: 2;
+}
+.wizard-step-dot::before {
+  content: ''; position: absolute; top: 14px; left: -50%; right: 50%; height: 2px;
+  background: var(--border); z-index: 1;
+}
+.wizard-step-dot:first-child::before { display: none; }
+.wizard-step-dot.done::before { background: var(--walnut); }
+.wizard-step-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: white; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: var(--text-tertiary);
+  transition: all 0.3s; position: relative; z-index: 3; flex-shrink: 0;
+}
+.wizard-step-dot.active .wizard-step-circle { border-color: var(--walnut); background: var(--walnut); color: white; box-shadow: 0 0 0 4px rgba(107,66,38,0.12); }
+.wizard-step-dot.done .wizard-step-circle { border-color: var(--success); background: var(--success); color: white; }
+.wizard-step-label { font-size: 0.65rem; color: var(--text-tertiary); font-weight: 500; text-align: center; white-space: nowrap; }
+.wizard-step-dot.active .wizard-step-label { color: var(--walnut); font-weight: 600; }
+.wizard-step-dot.done .wizard-step-label { color: var(--success); }
+
+.wizard-panel { display: none; padding: 0 20px 24px; }
+.wizard-panel.active { display: block; animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.wizard-upload-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius-md);
+  padding: 36px 20px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s; margin-bottom: 16px;
+}
+.wizard-upload-zone:hover { border-color: var(--walnut); background: rgba(107,66,38,0.03); }
+.wizard-upload-zone.has-image { border-style: solid; border-color: var(--success); padding: 0; }
+.wizard-upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.wizard-upload-text { font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; }
+.wizard-upload-hint { font-size: 0.72rem; color: var(--text-tertiary); }
+.wizard-ref-preview {
+  width: 100%; max-height: 300px; object-fit: contain;
+  border-radius: var(--radius-sm); display: block;
+}
+.wizard-ref-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
+
+.wizard-prompt-templates { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.wizard-prompt-chip {
+  padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border);
+  background: white; cursor: pointer; font-size: 0.75rem; font-family: inherit;
+  color: var(--text-secondary); transition: all 0.2s; white-space: nowrap;
+}
+.wizard-prompt-chip:hover { border-color: var(--walnut); color: var(--walnut); background: rgba(107,66,38,0.04); }
+.wizard-prompt-chip.selected { background: var(--walnut); color: white; border-color: var(--walnut); }
+
+.wizard-prompt-textarea {
+  width: 100%; min-height: 100px; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem;
+  color: var(--charcoal); background: white; resize: vertical;
+  outline: none; transition: border-color 0.2s;
+  line-height: 1.6;
+}
+.wizard-prompt-textarea:focus { border-color: var(--walnut); box-shadow: 0 0 0 3px rgba(107,66,38,0.1); }
+
+.wizard-publish-card {
+  background: white; border-radius: var(--radius-md); padding: 20px;
+  box-shadow: var(--shadow-md); text-align: center;
+}
+.wizard-publish-card .publish-icon { font-size: 3rem; margin-bottom: 12px; }
+.wizard-publish-card h3 { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; margin-bottom: 6px; }
+.wizard-publish-card .publish-summary { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6; }
+.wizard-publish-preview-row { display: flex; gap: 12px; margin-bottom: 14px; }
+.wizard-publish-thumb { width: 80px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; box-shadow: var(--shadow-sm); }
+.wizard-publish-info { flex: 1; text-align: left; min-width: 0; }
+.wizard-publish-info .pub-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+.wizard-publish-info .pub-desc { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 4px; }
+.wizard-publish-info .pub-price { font-family: 'Noto Serif SC', serif; font-size: 1.05rem; font-weight: 700; color: var(--walnut); }
+.wizard-publish-hardware { margin-bottom: 12px; background: var(--warm-white); border-radius: var(--radius-sm); padding: 10px 14px; }
+.wizard-publish-hardware span { font-size: 0.72rem; color: var(--text-secondary); display: block; }
+
+/* Wizard edit form cards */
+.wiz-form-card {
+  background: white; border-radius: var(--radius-md); border: 1px solid var(--border);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+}
+.wiz-form-card-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  font-size: 0.82rem; font-weight: 600; color: var(--walnut);
+}
+.wiz-form-card-header .card-icon { font-size: 1rem; }
+.wiz-image-preview-card {
+  text-align: center; padding: 12px;
+}
+.wiz-image-preview-card img {
+  width: 120px; height: 120px; object-fit: cover;
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+  margin-bottom: 8px;
+}
+.wiz-image-preview-card .img-label {
+  font-size: 0.72rem; color: var(--text-tertiary);
+}
+.wiz-edit-indicator {
+  display: inline-block; background: #FFF3CD; color: #856404;
+  font-size: 0.68rem; padding: 2px 8px; border-radius: 4px;
+  margin-bottom: 4px;
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ═══════════ TAB: 首页 ═══════════ -->
+  <div class="tab-page active" id="tab-home">
+    <nav class="home-nav">
+      <div class="home-logo" id="elLogo">MUBEIKI · 木北记</div>
+      <button class="home-settings" onclick="openOverlay('admin')" aria-label="后台管理">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </nav>
+    <div class="home-hero-wrap" id="homeCarousel" onclick="openProductDetail()">
+      <div class="carousel-track" id="carouselTrack"></div>
+      <button class="carousel-arrow left" onclick="event.stopPropagation();carouselPrev()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="carousel-arrow right" onclick="event.stopPropagation();carouselNext()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <div class="carousel-dots" id="carouselDots"></div>
+      <div class="carousel-counter" id="carouselCounter">1/4</div>
+      <div class="carousel-progress" id="carouselProgress"></div>
+      <div class="home-hero-label">
+        <div class="label-tag" id="elHomeBadge">2026 夏季新品</div>
+        <div class="label-title" id="elHomeTitle">北欧胡桃木边几<br>布鲁姆系列</div>
+        <div class="label-arrow" id="elHomeAction">查看详情<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+    <div class="home-section">
+      <div class="home-section-title" id="elHomeSectionTitle">设计理念</div>
+      <div class="feature-cards">
+        <div class="feature-card"><div class="feature-icon" id="elF1i">🪵</div><h4 id="elF1t">北美 FAS 级黑胡桃木</h4><p id="elF1d">精选优质原材，每块木材纹理独一无二</p></div>
+        <div class="feature-card"><div class="feature-icon" id="elF2i">✨</div><h4 id="elF2t">手工拉丝黄铜底座</h4><p id="elF2d">12 道手工工序，呈现温润哑光质感</p></div>
+        <div class="feature-card"><div class="feature-icon" id="elF3i">🌿</div><h4 id="elF3t">零甲醛安全涂装</h4><p id="elF3d">德国欧诗木木蜡油，食品接触级标准</p></div>
+        <div class="feature-card"><div class="feature-icon" id="elF4i">📐</div><h4 id="elF4t">斯堪的纳维亚设计</h4><p id="elF4d">极简线条与功能美学的完美平衡</p></div>
+      </div>
+    </div>
+    <div class="preview-strip" onclick="openProductDetail()">
+      <img class="preview-strip-img" id="previewStripImg" src="product.png" alt="预览">
+      <div class="preview-strip-body">
+        <div class="preview-strip-text">
+          <h3 id="elHomePreviewTitle">布鲁姆 · 胡桃木边几</h3>
+          <span id="elHomePreviewHint">即刻探索完整产品细节 →</span>
+        </div>
+        <div class="preview-strip-price" id="elHomePreviewPrice">¥1,280</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: 分类 ═══════════ -->
+  <div class="tab-page" id="tab-categories">
+    <div class="cat-header">
+      <h2>全部分类</h2>
+      <div class="cat-search" onclick="showToast('搜索功能开发中')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>搜索家具、品类、品牌...</span>
+      </div>
+    </div>
+
+    <div class="cat-grid" id="catCategoryGrid">
+      <div class="cat-card" onclick="filterCategory('coffee-table', this)"><div class="cat-icon">☕</div><div class="cat-name">咖啡桌</div><div class="cat-count" id="catCount-coffee-table">0</div></div>
+      <div class="cat-card" onclick="filterCategory('side-table', this)"><div class="cat-icon">🪑</div><div class="cat-name">边几</div><div class="cat-count" id="catCount-side-table">0</div></div>
+      <div class="cat-card" onclick="filterCategory('decor', this)"><div class="cat-icon">🏺</div><div class="cat-name">摆件</div><div class="cat-count" id="catCount-decor">0</div></div>
+      <div class="cat-card" onclick="filterCategory('color-card', this)"><div class="cat-icon">🎨</div><div class="cat-name">色卡</div><div class="cat-count" id="catCount-color-card">0</div></div>
+    </div>
+
+    <div id="catProductList"></div>
+  </div>
+
+  <!-- ═══════════ TAB: 购物车 ═══════════ -->
+  <div class="tab-page" id="tab-cart">
+    <div class="cart-header"><h2>购物车</h2></div>
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🛒</div>
+      <h3>购物车是空的</h3>
+      <p>去逛逛，发现心仪的家具吧</p>
+      <button class="cart-empty-btn" onclick="switchTab('categories')">去逛逛</button>
+    </div>
+    <div class="cart-list" id="cartList" style="display:none;"></div>
+    <div class="cart-bottom" id="cartBottom" style="display:none;">
+      <div>
+        <div class="cart-total-label">合计</div>
+        <div class="cart-total-price" id="cartTotalPrice">¥0</div>
+      </div>
+      <button class="cart-checkout-btn" onclick="showToast('正在跳转结算页面...')">去结算</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: 我的 ═══════════ -->
+  <div class="tab-page" id="tab-profile">
+    <div class="profile-header">
+      <div class="profile-avatar-row">
+        <div class="profile-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="profile-user-info">
+          <h3 id="elProfileName">家具爱好者</h3>
+          <span class="profile-tag" id="elProfileTag">普通会员</span>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat" onclick="profileStatClick('fav')"><div class="stat-num" id="statFav">0</div><div class="stat-label" id="elProfileStatFavLabel">收藏</div></div>
+        <div class="profile-stat" onclick="profileStatClick('foot')"><div class="stat-num">12</div><div class="stat-label" id="elProfileStatFootLabel">足迹</div></div>
+        <div class="profile-stat" onclick="profileStatClick('coupon')"><div class="stat-num">0</div><div class="stat-label" id="elProfileStatCouponLabel">优惠券</div></div>
+      </div>
+    </div>
+
+    <div class="profile-menu">
+      <div class="profile-menu-group">
+        <div class="profile-menu-group-title" id="elProfileGroup1Title">我的服务</div>
+        <div class="profile-menu-item" onclick="profileMenuClick('order')">
+          <div class="profile-menu-icon order">📦</div>
+          <div class="profile-menu-text" id="elProfileMenuOrderTitle">我的订单</div>
+          <span class="profile-menu-badge" id="elProfileMenuOrderBadge">查看全部</span>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="profile-menu-item" onclick="profileMenuClick('address')">
+          <div class="profile-menu-icon address">📍</div>
+          <div class="profile-menu-text" id="elProfileMenuAddressTitle">收货地址</div>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="profile-menu-item" onclick="profileMenuClick('fav')">
+          <div class="profile-menu-icon fav">❤️</div>
+          <div class="profile-menu-text" id="elProfileMenuFavTitle">我的收藏</div>
+          <span class="profile-menu-badge" id="profileFavCount">0</span>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <div class="profile-menu-group">
+        <div class="profile-menu-group-title" id="elProfileGroup2Title">其他</div>
+        <div class="profile-menu-item" onclick="openChat()">
+          <div class="profile-menu-icon help">🤖</div>
+          <div class="profile-menu-text" id="elProfileMenuAITitle">AI 智能客服</div>
+          <span class="profile-menu-badge" id="elProfileMenuAIBadge">在线</span>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="profile-menu-item" onclick="openOverlay('admin')">
+          <div class="profile-menu-icon admin">⚙️</div>
+          <div class="profile-menu-text" id="elProfileMenuAdminTitle">内容管理后台</div>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="profile-menu-item" onclick="profileMenuClick('about')">
+          <div class="profile-menu-icon about">🏠</div>
+          <div class="profile-menu-text" id="elProfileMenuAboutTitle">关于木北记</div>
+          <span class="profile-menu-badge" id="elProfileMenuAboutBadge">v1.0</span>
+          <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ OVERLAY: 产品详情 ═══════════ -->
+  <div class="overlay" id="productOverlay">
+    <div class="pdp-nav">
+      <button class="pdp-nav-btn" onclick="closeOverlay()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div style="display:flex;gap:8px;">
+        <button class="pdp-nav-btn" onclick="shareProduct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+        <button class="pdp-nav-btn" id="btnFav" onclick="toggleFavorite()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+      </div>
+    </div>
+    <div class="pdp-hero"><img id="pdpHeroImg" src="product.png" alt="产品图"><div class="pdp-badge" id="elProductBadge">新品首发</div></div>
+    <div class="pdp-info">
+      <div class="pdp-brand" id="elBrand">MUBEIKI · 木北记</div>
+      <h1 class="pdp-title" id="elProductTitle">北欧胡桃木边几 · 布鲁姆</h1>
+      <p class="pdp-subtitle" id="elProductSubtitle">北美FAS级黑胡桃木 / 拉丝黄铜几何底座 / 斯堪的纳维亚极简设计</p>
+      <div class="pdp-price-row">
+        <span class="pdp-price-current" id="elPriceCurrent">¥1,280</span>
+        <span class="pdp-price-original" id="elPriceOriginal">¥1,680</span>
+        <span class="pdp-price-tag" id="elPriceTag">7.6折</span>
+      </div>
+    </div>
+    <div class="pdp-divider"></div>
+    <div class="pdp-section">
+      <div class="pdp-section-title">材质配色</div>
+      <div class="variant-row">
+        <div class="variant-item active" onclick="selectVariant(this,'walnut')"><div class="variant-swatch swatch-walnut"></div><span class="variant-label">胡桃木</span></div>
+        <div class="variant-item" onclick="selectVariant(this,'oak')"><div class="variant-swatch swatch-oak"></div><span class="variant-label">白橡木</span></div>
+        <div class="variant-item" onclick="selectVariant(this,'black')"><div class="variant-swatch swatch-black"></div><span class="variant-label">烟熏黑</span></div>
+      </div>
+    </div>
+    <div class="pdp-divider"></div>
+    <div class="pdp-section">
+      <div class="pdp-section-title">产品规格</div>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="spec-label">桌面直径</div><div class="spec-value" id="elSpecSize">45 cm</div></div>
+        <div class="spec-card"><div class="spec-label">整体高度</div><div class="spec-value" id="elSpecHeight">55 cm</div></div>
+        <div class="spec-card"><div class="spec-label">桌面材质</div><div class="spec-value" id="elSpecWood">北美黑胡桃木</div></div>
+        <div class="spec-card"><div class="spec-label">底座材质</div><div class="spec-value" id="elSpecBase">拉丝黄铜 / 钢</div></div>
+        <div class="spec-card"><div class="spec-label">产品净重</div><div class="spec-value" id="elSpecWeight">6.8 kg</div></div>
+        <div class="spec-card"><div class="spec-label">承重上限</div><div class="spec-value" id="elSpecLoad">30 kg</div></div>
+      </div>
+    </div>
+    <div class="pdp-divider"></div>
+    <div class="pdp-section">
+      <div class="desc-block">
+        <div class="desc-item open">
+          <div class="desc-header" onclick="toggleDesc(this)">产品详情<svg class="desc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+          <div class="desc-body"><div class="desc-body-inner" id="elDescDetail">选用北美 FAS 级黑胡桃木，木纹细腻流畅，保留天然纹理的独特美感。表面采用德国欧诗木木蜡油涂装，零甲醛、可接触食物级安全标准。几何黄铜底座经过 12 道手工拉丝工艺，呈现温润的哑光质感。既是沙发旁的边几，也能作为床头柜或植物台——一件融入空间的安静家具。</div></div>
+        </div>
+        <div class="desc-item">
+          <div class="desc-header" onclick="toggleDesc(this)">养护指南<svg class="desc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+          <div class="desc-body"><div class="desc-body-inner" id="elDescCare">避免长时间阳光直射，以防木材变色。清洁时使用柔软干布轻轻擦拭，切勿使用湿布或化学清洁剂。建议每半年涂抹一次木蜡油，保持木材润泽。黄铜底座会随着时间自然氧化成更深的色调，这是材料的自然魅力。</div></div>
+        </div>
+        <div class="desc-item">
+          <div class="desc-header" onclick="toggleDesc(this)">配送与售后<svg class="desc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+          <div class="desc-body"><div class="desc-body-inner" id="elDescShipping">全国 200+ 城市免费配送入户，下单后 3-7 个工作日送达。支持开箱验货后再签收。享受 7 天无理由退换，1 年质保。专属客服在线时间每日 9:00-22:00。</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pdp-bottom">
+      <button class="btn-cart" onclick="addProductToCart()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <div class="cart-dot" id="cartDot"></div>
+      </button>
+      <button class="btn-buy" onclick="buyNow()">立即购买<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ═══════════ OVERLAY: 内容管理后台 ═══════════ -->
+  <div class="overlay" id="adminOverlay">
+    <div class="admin-header">
+      <button class="admin-back" onclick="closeOverlay()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="admin-title">内容管理后台</div>
+      <button class="admin-btn secondary" style="height:30px;padding:0 10px;font-size:0.7rem;" onclick="openPwModal()">🔑 改密</button>
+      <button class="admin-btn danger" style="height:30px;padding:0 10px;font-size:0.7rem;" onclick="doLogout()">退出</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('images')">图片</button>
+      <button class="admin-tab" onclick="switchAdminTab('home')">主页文案</button>
+      <button class="admin-tab" onclick="switchAdminTab('product')">产品管理</button>
+      <button class="admin-tab" onclick="switchAdminTab('wizard')">🆕 新品上架</button>
+      <button class="admin-tab" onclick="switchAdminTab('profile')">👤 我的页面</button>
+    </div>
+    <div style="padding:4px 16px 0;display:flex;justify-content:flex-end;">
+      <button class="admin-reset-all" onclick="if(confirm('确定要恢复全部默认内容吗？此操作不可撤销。'))resetAllContent()">⚠️ 全部恢复默认</button>
+    </div>
+    <div class="admin-section visible" id="admin-tab-images">
+      <div class="form-group">
+        <label>主页介绍图</label>
+        <img class="admin-preview" id="adminHomePreview" src="hero-home.png">
+        <div class="upload-zone">
+          <button class="admin-btn primary" onclick="triggerUpload('home')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>更换主页图</button>
+          <button class="admin-btn danger" onclick="resetImage('home')">恢复默认</button>
+        </div>
+        <input type="file" id="homeUploadInput" accept="image/*" onchange="handleUpload('home', this)">
+      </div>
+
+      <div class="form-group" style="margin-top:16px;">
+        <label>首页轮播图（自动翻页展示，最多5张）</label>
+        <div id="carouselAdminList" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;"></div>
+        <div class="upload-zone" style="gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="admin-btn primary" onclick="triggerUpload('carousel')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            添加轮播图
+          </button>
+          <input type="file" id="carouselUploadInput" accept="image/*" onchange="handleUpload('carousel', this)" style="display:none;">
+          <button class="admin-btn danger" onclick="carouselResetAll()">恢复默认</button>
+        </div>
+        <p class="hint" style="margin-top:6px;">点击图片可替换，点击 ✕ 可删除。轮播自动间隔 4 秒。</p>
+      </div>
+
+      <div class="form-group" style="margin-top:16px;">
+        <label>产品详情图</label>
+        <img class="admin-preview" id="adminProductPreview" src="product.png">
+        <div class="upload-zone">
+          <button class="admin-btn primary" onclick="triggerUpload('product')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>更换产品图</button>
+          <button class="admin-btn danger" onclick="resetImage('product')">恢复默认</button>
+        </div>
+        <input type="file" id="productUploadInput" accept="image/*" onchange="handleUpload('product', this)">
+      </div>
+    </div>
+    <div class="admin-section" id="admin-tab-home">
+      <h3>主页文案编辑</h3><p class="hint">编辑首页所有可见文字、图标和标签，修改后即时生效</p>
+
+      <!-- Nav bar -->
+      <div class="admin-card">
+        <div class="admin-card-label">🏠 顶部导航栏</div>
+        <div class="form-row"><div class="form-group"><label>品牌 Logo 文字</label><input id="inp-logo" data-key="logo"></div></div>
+      </div>
+
+      <!-- Hero overlay text -->
+      <div class="admin-card">
+        <div class="admin-card-label">🎯 轮播图叠加文案</div>
+        <div class="form-row"><div class="form-group"><label>标语标签</label><input id="inp-homeBadge" data-key="homeBadge"></div></div>
+        <div class="form-row"><div class="form-group"><label>标题第一行</label><input id="inp-homeTitle1" data-key="homeTitle1"></div><div class="form-group"><label>标题第二行</label><input id="inp-homeTitle2" data-key="homeTitle2"></div></div>
+        <div class="form-row"><div class="form-group"><label>按钮文字</label><input id="inp-homeActionText" data-key="homeActionText"></div></div>
+      </div>
+
+      <!-- Section title -->
+      <div class="admin-card">
+        <div class="admin-card-label">📌 板块标题</div>
+        <div class="form-row"><div class="form-group"><label>特色卡片区标题</label><input id="inp-homeSectionTitle" data-key="homeSectionTitle"></div></div>
+      </div>
+
+      <!-- Feature card 1 -->
+      <div class="admin-card">
+        <div class="admin-card-label">🧩 特色卡片 1</div>
+        <div class="form-row"><div class="form-group" style="flex:0 0 80px;"><label>图标</label><input id="inp-homeFeature1Icon" data-key="homeFeature1Icon" placeholder="🪵" style="text-align:center;font-size:1.2rem;"></div><div class="form-group"><label>标题</label><input id="inp-homeFeature1Title" data-key="homeFeature1Title"></div></div>
+        <div class="form-row"><div class="form-group"><label>描述</label><input id="inp-homeFeature1Desc" data-key="homeFeature1Desc"></div></div>
+      </div>
+
+      <!-- Feature card 2 -->
+      <div class="admin-card">
+        <div class="admin-card-label">🧩 特色卡片 2</div>
+        <div class="form-row"><div class="form-group" style="flex:0 0 80px;"><label>图标</label><input id="inp-homeFeature2Icon" data-key="homeFeature2Icon" placeholder="✨" style="text-align:center;font-size:1.2rem;"></div><div class="form-group"><label>标题</label><input id="inp-homeFeature2Title" data-key="homeFeature2Title"></div></div>
+        <div class="form-row"><div class="form-group"><label>描述</label><input id="inp-homeFeature2Desc" data-key="homeFeature2Desc"></div></div>
+      </div>
+
+      <!-- Feature card 3 -->
+      <div class="admin-card">
+        <div class="admin-card-label">🧩 特色卡片 3</div>
+        <div class="form-row"><div class="form-group" style="flex:0 0 80px;"><label>图标</label><input id="inp-homeFeature3Icon" data-key="homeFeature3Icon" placeholder="🌿" style="text-align:center;font-size:1.2rem;"></div><div class="form-group"><label>标题</label><input id="inp-homeFeature3Title" data-key="homeFeature3Title"></div></div>
+        <div class="form-row"><div class="form-group"><label>描述</label><input id="inp-homeFeature3Desc" data-key="homeFeature3Desc"></div></div>
+      </div>
+
+      <!-- Feature card 4 -->
+      <div class="admin-card">
+        <div class="admin-card-label">🧩 特色卡片 4</div>
+        <div class="form-row"><div class="form-group" style="flex:0 0 80px;"><label>图标</label><input id="inp-homeFeature4Icon" data-key="homeFeature4Icon" placeholder="📐" style="text-align:center;font-size:1.2rem;"></div><div class="form-group"><label>标题</label><input id="inp-homeFeature4Title" data-key="homeFeature4Title"></div></div>
+        <div class="form-row"><div class="form-group"><label>描述</label><input id="inp-homeFeature4Desc" data-key="homeFeature4Desc"></div></div>
+      </div>
+
+      <!-- Preview strip -->
+      <div class="admin-card">
+        <div class="admin-card-label">🔍 底部预览条</div>
+        <div class="form-row"><div class="form-group"><label>标题</label><input id="inp-homePreviewTitle" data-key="homePreviewTitle"></div></div>
+        <div class="form-row"><div class="form-group"><label>引导文字</label><input id="inp-homePreviewHint" data-key="homePreviewHint"></div><div class="form-group"><label>价格</label><input id="inp-homePreviewPrice" data-key="homePreviewPrice"></div></div>
+      </div>
+
+      <button class="admin-btn save" onclick="saveAllTextEdits()" style="margin-top:12px;">💾 保存全部主页文案</button>
+    </div>
+    <div class="admin-section" id="admin-tab-product">
+      <h3>产品管理</h3><p class="hint">统一管理产品信息、详情内容和规格参数</p>
+
+      <div class="admin-card">
+        <div class="admin-card-label">📦 基本信息</div>
+        <div class="form-row"><div class="form-group"><label>品牌名称</label><input id="inp-brand" data-key="brand"></div><div class="form-group"><label>产品角标</label><input id="inp-productBadge" data-key="productBadge"></div></div>
+        <div class="form-group"><label>产品标题</label><input id="inp-productTitle" data-key="productTitle"></div>
+        <div class="form-group"><label>产品副标题</label><input id="inp-productSubtitle" data-key="productSubtitle"></div>
+        <div class="form-row"><div class="form-group"><label>当前售价</label><input id="inp-priceCurrent" data-key="priceCurrent"></div><div class="form-group"><label>原价</label><input id="inp-priceOriginal" data-key="priceOriginal"></div></div>
+        <div class="form-group"><label>折扣标签</label><input id="inp-priceTag" data-key="priceTag"></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-label">📝 详情内容</div>
+        <div class="form-group"><label>产品详情</label><textarea id="inp-descDetail" data-key="descDetail" rows="4"></textarea></div>
+        <div class="form-group"><label>养护指南</label><textarea id="inp-descCare" data-key="descCare" rows="3"></textarea></div>
+        <div class="form-group"><label>配送与售后</label><textarea id="inp-descShipping" data-key="descShipping" rows="3"></textarea></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-label">📐 规格参数</div>
+        <div class="form-row"><div class="form-group"><label>桌面直径</label><input id="inp-specSize" data-key="specSize"></div><div class="form-group"><label>整体高度</label><input id="inp-specHeight" data-key="specHeight"></div></div>
+        <div class="form-row"><div class="form-group"><label>桌面材质</label><input id="inp-specWood" data-key="specWood"></div><div class="form-group"><label>底座材质</label><input id="inp-specBase" data-key="specBase"></div></div>
+        <div class="form-row"><div class="form-group"><label>产品净重</label><input id="inp-specWeight" data-key="specWeight"></div><div class="form-group"><label>承重上限</label><input id="inp-specLoad" data-key="specLoad"></div></div>
+      </div>
+
+      <button class="admin-btn save" onclick="saveAllTextEdits()" style="margin-top:8px;">💾 保存全部产品信息</button>
+
+      <div class="admin-card" style="margin-top:20px;">
+        <div class="admin-card-label">📋 已上架商品列表</div>
+        <p class="hint" style="margin-bottom:10px;">通过"新品上架"工具添加的商品按分类展示，点击可删除</p>
+        <div id="adminProductList"></div>
+      </div>
+    </div>
+
+    <div class="admin-section" id="admin-tab-profile">
+      <h3>我的页面编辑</h3><p class="hint">编辑「我的」Tab页所有可见文字和提示语</p>
+      <div class="admin-card">
+        <div class="admin-card-label">👤 用户信息</div>
+        <div class="form-group"><label>用户昵称</label><input id="inp-profileName" data-key="profileName"></div>
+        <div class="form-group"><label>会员标签</label><input id="inp-profileTag" data-key="profileTag"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">📊 统计栏</div>
+        <div class="form-row"><div class="form-group"><label>收藏标签</label><input id="inp-profileStatFavLabel" data-key="profileStatFavLabel"></div><div class="form-group"><label>足迹标签</label><input id="inp-profileStatFootLabel" data-key="profileStatFootLabel"></div><div class="form-group"><label>优惠券标签</label><input id="inp-profileStatCouponLabel" data-key="profileStatCouponLabel"></div></div>
+        <div class="form-row"><div class="form-group"><label>足迹点击提示</label><input id="inp-profileStatFootToast" data-key="profileStatFootToast"></div><div class="form-group"><label>优惠券点击提示</label><input id="inp-profileStatCouponToast" data-key="profileStatCouponToast"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">🏷️ 分组标题</div>
+        <div class="form-row"><div class="form-group"><label>分组一标题</label><input id="inp-profileGroup1Title" data-key="profileGroup1Title"></div><div class="form-group"><label>分组二标题</label><input id="inp-profileGroup2Title" data-key="profileGroup2Title"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">📦 菜单项 · 我的订单</div>
+        <div class="form-row"><div class="form-group"><label>菜单标题</label><input id="inp-profileMenuOrderTitle" data-key="profileMenuOrderTitle"></div><div class="form-group"><label>右侧角标</label><input id="inp-profileMenuOrderBadge" data-key="profileMenuOrderBadge"></div></div>
+        <div class="form-group"><label>点击提示语</label><input id="inp-profileMenuOrderToast" data-key="profileMenuOrderToast"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">📍 菜单项 · 收货地址</div>
+        <div class="form-group"><label>菜单标题</label><input id="inp-profileMenuAddressTitle" data-key="profileMenuAddressTitle"></div>
+        <div class="form-group"><label>点击提示语</label><input id="inp-profileMenuAddressToast" data-key="profileMenuAddressToast"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">❤️ 菜单项 · 我的收藏</div>
+        <div class="form-group"><label>菜单标题</label><input id="inp-profileMenuFavTitle" data-key="profileMenuFavTitle"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">🤖 菜单项 · AI 智能客服</div>
+        <div class="form-row"><div class="form-group"><label>菜单标题</label><input id="inp-profileMenuAITitle" data-key="profileMenuAITitle"></div><div class="form-group"><label>右侧角标</label><input id="inp-profileMenuAIBadge" data-key="profileMenuAIBadge"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">⚙️ 菜单项 · 内容管理后台</div>
+        <div class="form-group"><label>菜单标题</label><input id="inp-profileMenuAdminTitle" data-key="profileMenuAdminTitle"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-label">🏠 菜单项 · 关于</div>
+        <div class="form-row"><div class="form-group"><label>菜单标题</label><input id="inp-profileMenuAboutTitle" data-key="profileMenuAboutTitle"></div><div class="form-group"><label>右侧角标</label><input id="inp-profileMenuAboutBadge" data-key="profileMenuAboutBadge"></div></div>
+        <div class="form-group"><label>点击提示语</label><input id="inp-profileMenuAboutToast" data-key="profileMenuAboutToast"></div>
+      </div>
+      <button class="admin-btn save" onclick="saveAllTextEdits()" style="margin-top:8px;">保存我的页面文案</button>
+    </div>
+
+    <!-- ═══════ NEW PRODUCT WIZARD ═══════ -->
+    <div class="admin-section" id="admin-tab-wizard">
+      <h3 style="font-family:'Noto Serif SC',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px;">新品上架工具</h3>
+      <p class="hint">导入参考图 → 编辑信息 → 预览上架</p>
+
+      <div class="wizard-steps" id="wizardSteps">
+        <div class="wizard-step-dot active" data-step="1"><div class="wizard-step-circle">1</div><div class="wizard-step-label">导入参考图</div></div>
+        <div class="wizard-step-dot" data-step="2"><div class="wizard-step-circle">2</div><div class="wizard-step-label">编辑信息</div></div>
+        <div class="wizard-step-dot" data-step="3"><div class="wizard-step-circle">3</div><div class="wizard-step-label">上架发布</div></div>
+      </div>
+
+      <!-- Step 1: Upload Reference -->
+      <div class="wizard-panel active" id="wiz-step1">
+        <div class="wizard-upload-zone" id="refUploadZone" onclick="document.getElementById('refUploadInput').click()">
+          <div class="wizard-upload-icon">📷</div>
+          <div class="wizard-upload-text">点击或拖拽导入产品参考图</div>
+          <div class="wizard-upload-hint">支持 JPG / PNG / WebP，建议清晰白底图</div>
+        </div>
+        <div id="refPreviewWrap" style="display:none;">
+          <img class="wizard-ref-preview" id="refPreviewImg" src="" alt="参考图">
+          <div class="wizard-ref-actions">
+            <button class="admin-btn secondary" onclick="document.getElementById('refUploadInput').click()">更换图片</button>
+            <button class="admin-btn danger" onclick="clearRefImage()">移除</button>
+          </div>
+        </div>
+        <input type="file" id="refUploadInput" accept="image/*" onchange="handleRefUpload(this)" style="display:none;">
+
+        <div class="form-group" style="margin-top:16px;">
+          <label>产品品类</label>
+          <div class="wizard-prompt-templates" id="wizCategoryChips">
+            <button class="wizard-prompt-chip selected" onclick="selectWizCategory('side-table', this)">🪑 边几</button>
+            <button class="wizard-prompt-chip" onclick="selectWizCategory('coffee-table', this)">☕ 咖啡桌</button>
+            <button class="wizard-prompt-chip" onclick="selectWizCategory('decor', this)">🏺 摆件</button>
+            <button class="wizard-prompt-chip" onclick="selectWizCategory('color-card', this)">🎨 色卡</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+          <button class="admin-btn primary" onclick="wizardGoStep(2)" id="wizBtn1" disabled>下一步：编辑信息 →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Edit Product Info -->
+      <div class="wizard-panel" id="wiz-step2">
+        <!-- Edit mode indicator -->
+        <div id="wizEditBadge" class="wiz-edit-indicator" style="display:none;">✏️ 编辑模式 — 修改已有商品</div>
+
+        <!-- Image preview -->
+        <div class="wiz-image-preview-card" id="wizStep2Preview">
+          <img id="wizStep2Img" src="" alt="产品参考图" style="display:none;">
+          <div class="img-label" id="wizStep2Label">未导入产品图片</div>
+        </div>
+
+        <!-- 基本信息 -->
+        <div class="wiz-form-card">
+          <div class="wiz-form-card-header"><span class="card-icon">📋</span> 基本信息</div>
+          <div class="form-group"><label>产品名称</label><input id="wizName" placeholder="例如：北欧胡桃木边几 · 布鲁姆"></div>
+          <div class="form-group"><label>产品副标题</label><input id="wizSubtitle" placeholder="例如：北美FAS级黑胡桃木 / 拉丝黄铜底座"></div>
+          <div class="form-row">
+            <div class="form-group"><label>售价 ¥</label><input id="wizPrice" placeholder="1280" type="number"></div>
+            <div class="form-group"><label>原价 ¥</label><input id="wizOrigPrice" placeholder="1680" type="number"></div>
+          </div>
+          <div class="form-group"><label>折扣标签</label><input id="wizTag" placeholder="7.6折"></div>
+        </div>
+
+        <!-- 详情内容 -->
+        <div class="wiz-form-card">
+          <div class="wiz-form-card-header"><span class="card-icon">📝</span> 详情内容</div>
+          <div class="form-group"><label>产品详情描述</label><textarea id="wizDesc" rows="3" placeholder="详细介绍产品材质、工艺、设计理念..."></textarea></div>
+          <div class="form-group"><label>养护指南</label><textarea id="wizCare" rows="2" placeholder="清洁与保养建议..."></textarea></div>
+          <div class="form-group"><label>配送售后</label><textarea id="wizShipping" rows="2" placeholder="配送范围、时间、售后政策..."></textarea></div>
+        </div>
+
+        <!-- 规格参数 -->
+        <div class="wiz-form-card">
+          <div class="wiz-form-card-header"><span class="card-icon">📐</span> 规格参数</div>
+          <div class="form-row">
+            <div class="form-group"><label>桌面直径</label><input id="wizSpec1" placeholder="45 cm"></div>
+            <div class="form-group"><label>整体高度</label><input id="wizSpec2" placeholder="55 cm"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>材质</label><input id="wizSpec3" placeholder="北美黑胡桃木"></div>
+            <div class="form-group"><label>底座</label><input id="wizSpec4" placeholder="拉丝黄铜 / 钢"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:space-between;">
+          <button class="admin-btn secondary" onclick="wizardGoStep(1)">← 上一步</button>
+          <button class="admin-btn primary" onclick="wizardGoStep(3)" id="wizBtnNext">下一步：预览发布 →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Publish -->
+      <div class="wizard-panel" id="wiz-step3">
+        <div class="wizard-publish-card">
+          <div class="publish-icon">🎉</div>
+          <h3>确认发布新品</h3>
+          <p class="publish-summary">以下内容将作为新商品上架到产品列表，用户可在分类页和购物车中看到。</p>
+          <div class="wizard-publish-preview-row" id="publishPreviewRow">
+            <img class="wizard-publish-thumb" id="pubThumb" src="product.png" alt="预览">
+            <div class="wizard-publish-info">
+              <div class="pub-name" id="pubName">产品名称</div>
+              <div class="pub-desc" id="pubDesc">副标题</div>
+              <div class="pub-price" id="pubPrice">¥0</div>
+            </div>
+          </div>
+          <div class="wizard-publish-hardware"><span id="pubHardware">使用参考图作为产品主图</span></div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="admin-btn secondary" onclick="wizardGoStep(2)">← 返回修改</button>
+            <button class="admin-btn save" onclick="publishNewProduct()">🚀 确认上架</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ LOGIN OVERLAY ═══════════ -->
+  <div class="login-overlay" id="loginOverlay" onclick="if(event.target===this)closeLogin()">
+    <div class="login-card">
+      <button class="login-close" onclick="closeLogin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="login-card-icon">🔐</div>
+      <h3>管理员登录</h3>
+      <p class="login-subtitle">请输入管理员密码进入后台</p>
+      <div class="login-input-group">
+        <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码" autocomplete="off" onkeydown="if(event.key==='Enter')submitLogin()">
+        <button class="toggle-pw" id="togglePwBtn" onclick="togglePasswordVisibility()">
+          <svg id="eyeOffIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          <svg id="eyeOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="login-error" id="loginError">密码错误，请重试</div>
+      <button class="login-submit" onclick="submitLogin()">🔓 验证登录</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ CHANGE PASSWORD MODAL ═══════════ -->
+  <div class="pw-modal-overlay" id="pwModalOverlay" onclick="if(event.target===this)closePwModal()">
+    <div class="pw-modal">
+      <h3>修改管理员密码</h3>
+      <div class="form-group"><label>当前密码</label><input type="password" id="pwOld" placeholder="输入当前密码" autocomplete="off"></div>
+      <div class="form-group"><label>新密码</label><input type="password" id="pwNew" placeholder="输入新密码（至少4位）" autocomplete="off"></div>
+      <div class="form-group"><label>确认新密码</label><input type="password" id="pwConfirm" placeholder="再次输入新密码" autocomplete="off"></div>
+      <div class="pw-modal-btns">
+        <button class="pw-modal-btn-cancel" onclick="closePwModal()">取消</button>
+        <button class="pw-modal-btn-confirm" onclick="submitChangePassword()">确认修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ CHAT OVERLAY ═══════════ -->
+  <div class="chat-overlay" id="chatOverlay">
+    <div class="chat-header">
+      <button class="chat-back" onclick="closeChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="chat-header-info">
+        <div class="chat-header-avatar">🤖</div>
+        <div>
+          <div class="chat-header-title">木小北 · AI 智能客服</div>
+          <div class="chat-header-status"><span class="online-dot"></span>在线 · 随时为您服务</div>
+        </div>
+      </div>
+      <button class="chat-clear" onclick="clearChatHistory()" title="清除聊天记录">🗑️</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-time-divider" id="chatTimeDivider">今天</div>
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" class="chat-input" id="chatInput" placeholder="输入你的问题..." autocomplete="off" onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB BAR ═══════════ -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-item active" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="tab-label">首页</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('categories')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span class="tab-label">分类</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('cart')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="tab-label">购物车</span>
+      <div class="tab-badge" id="tabCartBadge">0</div>
+    </button>
+    <button class="tab-item" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="tab-label">我的</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="admin.js"></script>
+<script>
+// ═══════════ TAB NAVIGATION ═══════════
+var currentTab = 'home';
+function switchTab(name) {
+  if (currentTab === name && !document.querySelector('.overlay.open')) return;
+  currentTab = name;
+  // Deactivate all tabs
+  document.querySelectorAll('.tab-page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+  // Activate target
+  var page = document.getElementById('tab-' + name);
+  if (page) { page.classList.add('active'); page.scrollTop = 0; }
+  var tabBtn = document.querySelector('.tab-item[onclick*="' + name + '"]');
+  if (tabBtn) tabBtn.classList.add('active');
+  // Refresh content
+  if (name === 'cart') refreshCartPage();
+  if (name === 'home' || name === 'profile') refreshAllContent();
+  if (name === 'categories') renderCategoryProducts();
+}
+
+// ═══════════ OVERLAY NAVIGATION ═══════════
+function openOverlay(name) {
+  if (name === 'admin') {
+    if (isAdminLoggedIn()) { showAdminOverlay(); }
+    else { showLogin(); }
+    return;
+  }
+  var overlay = document.getElementById('productOverlay');
+  document.getElementById('tabBar').classList.add('hidden');
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+}
+function closeOverlay() {
+  document.querySelectorAll('.overlay.open').forEach(function(o) { o.classList.remove('open'); });
+  document.getElementById('tabBar').classList.remove('hidden');
+  refreshAllContent();
+  refreshAllImages();
+  refreshCartBadge();
+}
+var currentProductId = null;
+
+function openProductDetail(productId) {
+  currentProductId = productId || null;
+  currentVariant = 'walnut';
+  document.querySelectorAll('#productOverlay .variant-item').forEach(function(v,i){ v.classList.toggle('active', i===0); });
+  
+  if (productId) {
+    // Load product from multi-product store
+    var p = getProduct(productId);
+    if (p) {
+      document.getElementById('pdpHeroImg').src = p.image;
+      document.getElementById('elProductBadge').textContent = p.badge || '新品';
+      document.getElementById('elBrand').textContent = 'MUBEIKI · 木北记';
+      document.getElementById('elProductTitle').textContent = p.name;
+      document.getElementById('elProductSubtitle').textContent = p.subtitle;
+      document.getElementById('elPriceCurrent').textContent = p.price;
+      document.getElementById('elPriceOriginal').textContent = p.priceOriginal || '';
+      document.getElementById('elPriceTag').textContent = p.priceTag || '';
+      document.getElementById('elSpecSize').textContent = p.specs.size;
+      document.getElementById('elSpecHeight').textContent = p.specs.height;
+      document.getElementById('elSpecWood').textContent = p.specs.wood;
+      document.getElementById('elSpecBase').textContent = p.specs.base;
+      document.getElementById('elSpecWeight').textContent = p.specs.weight;
+      document.getElementById('elSpecLoad').textContent = p.specs.load;
+      document.getElementById('elDescDetail').textContent = p.descDetail;
+      document.getElementById('elDescCare').textContent = p.descCare;
+      document.getElementById('elDescShipping').textContent = p.descShipping;
+    }
+  } else {
+    // Fallback to default text store
+    refreshAllContent();
+    refreshAllImages();
+  }
+  openOverlay('product');
+}
+
+// ═══════════ CATEGORY PAGE ═══════════
+var CATEGORY_ICONS = {
+  'coffee-table': '☕',
+  'side-table': '🪑',
+  'decor': '🏺',
+  'color-card': '🎨'
+};
+var CATEGORY_NAMES = {
+  'coffee-table': '咖啡桌',
+  'side-table': '边几',
+  'decor': '摆件',
+  'color-card': '色卡'
+};
+var currentCatFilter = 'all';
+
+function renderCategoryProducts() {
+  var container = document.getElementById('catProductList');
+  if (!container) return;
+  var all = getProducts();
+  
+  // Update category counts
+  ['coffee-table','side-table','decor','color-card'].forEach(function(cat) {
+    var el = document.getElementById('catCount-' + cat);
+    var count = all.filter(function(p) { return p.category === cat; }).length;
+    if (el) el.textContent = count;
+  });
+  
+  var categories = currentCatFilter === 'all'
+    ? ['coffee-table','side-table','decor','color-card']
+    : [currentCatFilter];
+  
+  var html = '';
+  categories.forEach(function(cat) {
+    var products = all.filter(function(p) { return p.category === cat; });
+    html += '<div class="cat-product-section">';
+    html += '<div class="cat-section-title">' + (CATEGORY_ICONS[cat] || '') + ' ' + CATEGORY_NAMES[cat] + '</div>';
+    if (products.length === 0) {
+      html += '<div class="cat-empty"><div class="cat-empty-icon">' + (CATEGORY_ICONS[cat] || '📦') + '</div>暂无商品，通过后台"新品上架"添加</div>';
+    } else {
+      html += '<div class="cat-product-list">';
+      products.forEach(function(p) {
+        html += '<div class="cat-product-card" onclick="openProductDetail(\'' + p.id + '\')">';
+        html += '<img class="cat-product-thumb" src="' + p.image + '" alt="' + p.name + '">';
+        html += '<div class="cat-product-info">';
+        html += '<h4>' + p.name + '</h4>';
+        html += '<div class="cat-product-desc">' + p.subtitle + '</div>';
+        html += '<div class="cat-product-price">' + p.price + '</div>';
+        html += '</div>';
+        html += '<svg class="cat-product-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  container.innerHTML = html;
+  
+  // Highlight active category card
+  document.querySelectorAll('#catCategoryGrid .cat-card').forEach(function(card) {
+    card.style.borderColor = '';
+    card.style.background = '';
+  });
+}
+
+function filterCategory(cat, btn) {
+  currentCatFilter = cat;
+  document.querySelectorAll('#catCategoryGrid .cat-card').forEach(function(c) {
+    c.style.borderColor = '';
+    c.style.background = '';
+  });
+  btn.style.borderColor = 'var(--walnut)';
+  btn.style.background = '#FDF8F2';
+  renderCategoryProducts();
+}
+
+// ═══════════ PROFILE CLICK HANDLERS ═══════════
+function profileStatClick(type) {
+  if (type === 'fav') {
+    showToast('收藏商品：' + (isFavorited ? 1 : 0) + ' 件');
+  } else if (type === 'foot') {
+    showToast(getText('profileStatFootToast'));
+  } else if (type === 'coupon') {
+    showToast(getText('profileStatCouponToast'));
+  }
+}
+function profileMenuClick(type) {
+  if (type === 'order') {
+    showToast(getText('profileMenuOrderToast'));
+  } else if (type === 'address') {
+    showToast(getText('profileMenuAddressToast'));
+  } else if (type === 'fav') {
+    showToast('收藏商品：' + (isFavorited ? 1 : 0) + ' 件');
+  } else if (type === 'about') {
+    showToast(getText('profileMenuAboutToast'));
+  }
+}
+
+// ═══════════ AI CHAT ═══════════
+var CHAT_KEY = 'side-table-chat';
+function getChatHistory() {
+  try { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveChatHistory(h) {
+  localStorage.setItem(CHAT_KEY, JSON.stringify(h));
+}
+function clearChatHistory() {
+  if (!confirm('确定清除所有聊天记录吗？')) return;
+  localStorage.removeItem(CHAT_KEY);
+  document.getElementById('chatMessages').innerHTML = '<div class="chat-time-divider">今天</div>';
+  showToast('聊天记录已清除');
+}
+
+function openChat() {
+  document.getElementById('tabBar').classList.add('hidden');
+  var overlay = document.getElementById('chatOverlay');
+  overlay.classList.add('open');
+  renderChatHistory();
+  setTimeout(function() {
+    var msgs = document.getElementById('chatMessages');
+    msgs.scrollTop = msgs.scrollHeight;
+    document.getElementById('chatInput').focus();
+  }, 400);
+}
+function closeChat() {
+  document.getElementById('chatOverlay').classList.remove('open');
+  document.getElementById('tabBar').classList.remove('hidden');
+  refreshCartBadge();
+}
+
+function renderChatHistory() {
+  var history = getChatHistory();
+  var container = document.getElementById('chatMessages');
+  container.innerHTML = '<div class="chat-time-divider">今天</div>';
+  history.forEach(function(msg) {
+    appendBubble(container, msg.role, msg.text, msg.time, false);
+  });
+  if (history.length === 0) {
+    container.innerHTML += _welcomeBubble();
+  }
+}
+
+function _welcomeBubble() {
+  return '<div class="chat-msg ai"><div class="chat-bubble">👋 您好！我是木小北 AI 客服。<br><br>我可以帮助您：<br>🔍 了解产品材质和规格<br>📦 查询订单和配送信息<br>💰 了解价格和优惠活动<br>🛠️ 获取保养和使用指南<br>🔄 退换货政策咨询<br><br>有什么可以帮您的？</div><div class="chat-msg-time">刚刚</div></div>';
+}
+
+function appendBubble(container, role, text, time, shouldSave) {
+  var div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.innerHTML = '<div class="chat-bubble">' + text.replace(/\n/g,'<br>') + '</div><div class="chat-msg-time">' + time + '</div>';
+  container.appendChild(div);
+  if (shouldSave) {
+    var h = getChatHistory();
+    h.push({ role: role, text: text, time: time });
+    saveChatHistory(h);
+  }
+}
+
+function nowStr() {
+  var d = new Date();
+  return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+}
+
+function sendMessage() {
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text) return;
+  var container = document.getElementById('chatMessages');
+  // Remove welcome if this is first message
+  var history = getChatHistory();
+  if (history.length === 0) {
+    container.innerHTML = '<div class="chat-time-divider">今天</div>';
+  }
+  appendBubble(container, 'user', text, nowStr(), true);
+  input.value = '';
+  container.scrollTop = container.scrollHeight;
+
+  // Show typing indicator
+  var typing = document.createElement('div');
+  typing.className = 'chat-typing active';
+  typing.innerHTML = '<div class="chat-typing-dot"></div><div class="chat-typing-dot"></div><div class="chat-typing-dot"></div>';
+  container.appendChild(typing);
+  container.scrollTop = container.scrollHeight;
+
+  var delay = 800 + Math.random() * 1200;
+  setTimeout(function() {
+    typing.classList.remove('active');
+    typing.remove();
+    var reply = getAIReply(text);
+    appendBubble(container, 'ai', reply, nowStr(), true);
+    container.scrollTop = container.scrollHeight;
+  }, delay);
+}
+
+function getAIReply(input) {
+  var q = input.toLowerCase();
+  var productTitle = getText('productTitle') || '北欧胡桃木边几';
+  var price = getText('priceCurrent') || '¥1,280';
+  var discount = getText('priceTag') || '限时9折';
+
+  // Material / Spec queries
+  if (q.indexOf('材质')>=0 || q.indexOf('木头')>=0 || q.indexOf('木')>=0 || q.indexOf('胡桃')>=0 || q.indexOf('实木')>=0) {
+    return '我们的' + productTitle + '采用北美 FAS 级黑胡桃木，纹理细腻优美，质地坚硬耐用。底座为手工拉丝黄铜，经过12道手工工序，呈现温润哑光质感。涂装使用德国欧诗木木蜡油，达到食品接触级安全标准，零甲醛，即装即用。';
+  }
+  if (q.indexOf('尺寸')>=0 || q.indexOf('大小')>=0 || q.indexOf('规格')>=0 || q.indexOf('直径')>=0 || q.indexOf('高')>=0) {
+    var d = getText('specSize') || '45 cm'; var h = getText('specHeight') || '55 cm'; var w = getText('specWeight') || '6.8 kg'; var cap = getText('specLoad') || '30 kg';
+    return '📐 ' + productTitle + '规格参数：\n• 桌面直径：' + d + '\n• 整体高度：' + h + '\n• 净重：' + w + '\n• 承重：' + cap + '\n\n小巧精致，适合沙发旁、床头、阳台等多种场景。';
+  }
+  if (q.indexOf('价格')>=0 || q.indexOf('多少钱')>=0 || q.indexOf('费用')>=0 || q.indexOf('售价')>=0 || q.indexOf('优惠')>=0 || q.indexOf('折扣')>=0) {
+    return '💰 当前售价：' + price + '（' + discount + '）\n\n包含全国包邮，支持7天无理由退换货。新用户首单还可享受额外优惠哦！需要帮您下单吗？';
+  }
+  if (q.indexOf('配送')>=0 || q.indexOf('发货')>=0 || q.indexOf('物流')>=0 || q.indexOf('快递')>=0 || q.indexOf('多久')>=0) {
+    return '📦 配送信息：\n• 全国包邮（偏远地区除外）\n• 下单后48小时内发货\n• 顺丰/京东快递配送\n• 预计 3-7 天送达\n\n发货后可在「我的订单」中查看物流信息。';
+  }
+  if (q.indexOf('退换')>=0 || q.indexOf('退货')>=0 || q.indexOf('退款')>=0 || q.indexOf('换货')>=0 || q.indexOf('售后')>=0) {
+    return '🔄 售后服务：\n• 7天无理由退换货\n• 1年质保，质量问题免费换新\n• 退货运费由我们承担\n• 收到货后联系客服即可办理\n\n如有任何质量问题，请拍照联系我们，我们第一时间为您处理。';
+  }
+  if (q.indexOf('保养')>=0 || q.indexOf('清洁')>=0 || q.indexOf('护理')>=0 || q.indexOf('维护')>=0 || q.indexOf('打理')>=0) {
+    return '🛠️ 保养指南：\n• 日常用柔软干布擦拭即可\n• 避免长时间阳光直射\n• 远离暖气等热源\n• 每3个月可用木蜡油养护一次\n• 如有污渍，用微湿软布轻擦后立即擦干\n\n正确保养可使用50年以上哦！';
+  }
+  if (q.indexOf('安装')>=0 || q.indexOf('组装')>=0 || q.indexOf('拼装')>=0) {
+    return '🔧 安装说明：\n• 产品为整装发货，无需复杂组装\n• 收到后只需拧上底座螺丝即可（约2分钟）\n• 包装内含安装工具和内六角扳手\n• 附详细安装说明书\n\n如果遇到问题，可以拍照发给我们远程指导。';
+  }
+  if (q.indexOf('你好')>=0 || q.indexOf('hi')>=0 || q.indexOf('hello')>=0 || q.indexOf('在吗')>=0) {
+    return '您好！👋 我是木小北AI客服，很高兴为您服务。\n\n您可以问我关于产品材质、规格、价格、配送、售后保养等任何问题。';
+  }
+  if (q.indexOf('颜色')>=0 || q.indexOf('配色')>=0 || q.indexOf('款式')>=0 || q.indexOf('选')>=0) {
+    return '🎨 目前有3种配色可选：\n• 胡桃木（经典暖棕）\n• 白橡木（清新浅色）\n• 烟熏黑（现代深色）\n\n3款均采用相同工艺，主要区别在木色。您喜欢哪种风格呢？';
+  }
+  if (q.indexOf('客服')>=0 || q.indexOf('人工')>=0 || q.indexOf('电话')>=0) {
+    return '📞 如需人工服务：\n• 客服热线：400-888-XXXX\n• 工作时间：9:00 - 21:00\n• 微信客服：mubeiji_kf\n\n当然，您也可以继续向我提问，我会尽力帮您解答！';
+  }
+
+  // Default fallback
+  var defaults = [
+    '感谢您的咨询！关于' + productTitle + '，它有3种配色（胡桃木/白橡木/烟熏黑），当前售价' + price + '（' + discount + '），全国包邮。您想了解哪方面信息呢？可以问我材质、尺寸、配送、保养等任何问题哦～',
+    '这个问题我还在学习中呢😊 不过别担心，您可以换个方式问我，比如产品的材质、尺寸、价格、配送时间、保养方法等，我都很熟悉！',
+    '好问题！让我想想...\n\n我目前最擅长回答产品材质规格、价格优惠、配送物流、售后保养等方面的问题。您方便具体说说想了解什么吗？'
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+// ═══════════ CART FUNCTIONS ═══════════
+function addProductToCart() {
+  var variantLabels = { walnut: '胡桃木', oak: '白橡木', black: '烟熏黑' };
+  var vLabel = variantLabels[currentVariant] || '胡桃木';
+  cartAdd(getText('productTitle'), vLabel, getText('priceCurrent'), getProductImage());
+  refreshCartBadge();
+  showToast('已加入购物车');
+}
+function refreshCartBadge() {
+  var count = cartCount();
+  var badge = document.getElementById('tabCartBadge');
+  badge.textContent = count > 99 ? '99+' : count;
+  if (count > 0) badge.classList.add('show'); else badge.classList.remove('show');
+}
+function refreshCartPage() {
+  var cart = getCart();
+  var emptyEl = document.getElementById('cartEmpty');
+  var listEl = document.getElementById('cartList');
+  var bottomEl = document.getElementById('cartBottom');
+  if (cart.length === 0) {
+    emptyEl.style.display = ''; listEl.style.display = 'none'; bottomEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display = 'none'; listEl.style.display = ''; bottomEl.style.display = '';
+  var total = 0;
+  var html = '';
+  cart.forEach(function(item) {
+    var priceNum = parseFloat(item.price.replace(/[^0-9.]/g,'')) || 0;
+    var subtotal = priceNum * item.quantity;
+    total += subtotal;
+    html += '<div class="cart-item">' +
+      '<img class="cart-item-thumb" src="' + item.image + '" alt="' + item.name + '">' +
+      '<div class="cart-item-info"><h4>' + item.name + '</h4>' +
+      '<div class="cart-item-variant">' + item.variant + '</div>' +
+      '<div class="cart-item-price">' + item.price + '</div></div>' +
+      '<div class="cart-item-actions">' +
+      '<button class="cart-qty-btn" onclick="cartUpdateQty(' + item.id + ',-1);refreshCartPage();refreshCartBadge();">−</button>' +
+      '<span class="cart-qty-num">' + item.quantity + '</span>' +
+      '<button class="cart-qty-btn" onclick="cartUpdateQty(' + item.id + ',1);refreshCartPage();refreshCartBadge();">+</button>' +
+      '<button class="cart-item-del" onclick="cartRemove(' + item.id + ');refreshCartPage();refreshCartBadge();showToast(\'已移除\');">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+      '</button></div></div>';
+  });
+  listEl.innerHTML = html;
+  document.getElementById('cartTotalPrice').textContent = '¥' + total.toLocaleString('zh-CN', {minimumFractionDigits: 0});
+}
+function buyNow() {
+  addProductToCart();
+  closeOverlay();
+  switchTab('cart');
+}
+
+// ═══════════ VARIANT ═══════════
+
+// ═══════════ ADMIN PRODUCT LIST ═══════════
+function renderAdminProductList() {
+  var container = document.getElementById('adminProductList');
+  if (!container) return;
+  var products = getProducts();
+  var cats = ['side-table','coffee-table','decor','color-card'];
+  var html = '';
+  cats.forEach(function(cat) {
+    var catProducts = products.filter(function(p) { return p.category === cat; });
+    if (catProducts.length === 0) return;
+    html += '<div style="margin-bottom:8px;"><strong style="font-size:0.78rem;color:var(--text-secondary);">' + (CATEGORY_ICONS[cat]||'') + ' ' + (CATEGORY_NAMES[cat]||cat) + ' (' + catProducts.length + ')</strong></div>';
+    catProducts.forEach(function(p) {
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg-card);border-radius:6px;margin-bottom:4px;border:1px solid var(--border);">';
+      html += '<img src="' + p.image + '" style="width:36px;height:36px;border-radius:4px;object-fit:cover;flex-shrink:0;">';
+      html += '<div style="flex:1;min-width:0;"><div style="font-size:0.78rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name + '</div><div style="font-size:0.68rem;color:var(--walnut);">' + p.price + '</div></div>';
+      html += '<button onclick="editAdminProduct(\'' + p.id + '\')" style="border:1px solid var(--walnut);background:transparent;color:var(--walnut);cursor:pointer;font-size:0.7rem;padding:4px 8px;border-radius:4px;">编辑</button>';
+      html += '<button onclick="deleteAdminProduct(\'' + p.id + '\')" style="border:none;background:transparent;color:#c0392b;cursor:pointer;font-size:0.72rem;padding:4px 8px;">删除</button>';
+      html += '</div>';
+    });
+  });
+  if (!html) html = '<p class="hint">暂无已上架商品，使用"新品上架"工具添加</p>';
+  container.innerHTML = html;
+}
+
+function deleteAdminProduct(id) {
+  if (!confirm('确定要删除该商品吗？此操作不可恢复。')) return;
+  deleteProduct(id);
+  renderAdminProductList();
+  renderCategoryProducts();
+  showToast('商品已删除');
+}
+
+var currentVariant = 'walnut';
+function selectVariant(el, type) {
+  document.querySelectorAll('#productOverlay .variant-item').forEach(function(i) { i.classList.remove('active'); });
+  el.classList.add('active');
+  currentVariant = type;
+  var woods = { walnut: '北美黑胡桃木', oak: '北美白橡木', black: '烟熏黑木' };
+  setText('specWood', woods[type]); refreshAllContent();
+  showToast('已切换至 ' + woods[type] + ' 款式');
+}
+
+// ═══════════ ACCORDION ═══════════
+function toggleDesc(header) { header.parentElement.classList.toggle('open'); }
+
+// ═══════════ FAVORITE ═══════════
+var isFavorited = false;
+function toggleFavorite() {
+  isFavorited = !isFavorited;
+  document.getElementById('btnFav').classList.toggle('favorited', isFavorited);
+  document.getElementById('statFav').textContent = isFavorited ? '1' : '0';
+  document.getElementById('profileFavCount').textContent = isFavorited ? '1' : '0';
+  showToast(isFavorited ? '已加入收藏' : '已取消收藏');
+}
+function shareProduct() {
+  if (navigator.share) navigator.share({ title: getText('productTitle'), text: getText('productSubtitle'), url: location.href });
+  else showToast('已复制链接');
+}
+
+// ═══════════ IMAGE UPLOAD ═══════════
+function triggerUpload(type) {
+  var id = type === 'home' ? 'homeUploadInput' : (type === 'product' ? 'productUploadInput' : 'carouselUploadInput');
+  var input = document.getElementById(id);
+  if (input) input.click();
+}
+
+function handleUpload(type, input) {
+  var file = input.files && input.files[0]; if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('请选择图片文件'); input.value = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    if (type === 'home') {
+      setHeroImage(e.target.result);
+      var ci = getCarouselImages(); ci[0] = e.target.result; setCarouselImages(ci);
+      document.getElementById('adminHomePreview').src = e.target.result;
+    } else if (type === 'product') {
+      setProductImage(e.target.result);
+      document.getElementById('adminProductPreview').src = e.target.result;
+    } else if (type === 'carousel') {
+      var images = getCarouselImages();
+      if (images.length >= 5) { showToast('最多添加 5 张轮播图'); input.value = ''; return; }
+      images.push(e.target.result);
+      setCarouselImages(images);
+    }
+    refreshAllImages(); renderCarouselAdmin(); showToast((type === 'home' ? '主页图' : (type === 'carousel' ? '轮播图' : '产品图')) + '已更新');
+  };
+  reader.onerror = function() { showToast('图片读取失败，请重试'); input.value = ''; };
+  reader.readAsDataURL(file); input.value = '';
+}
+function resetImage(type) {
+  if (type === 'home') { resetHeroImage(); document.getElementById('adminHomePreview').src = 'hero-home.png'; var ci = getCarouselImages(); ci[0] = 'hero-home.png'; setCarouselImages(ci); }
+  else { resetProductImage(); document.getElementById('adminProductPreview').src = 'product.png'; }
+  refreshAllImages(); renderCarouselAdmin(); showToast((type === 'home' ? '主页图' : '产品图') + '已恢复默认');
+}
+function refreshAllImages() {
+  var hs = getHeroImage(), ps = getProductImage();
+  document.getElementById('adminHomePreview').src = hs;
+  document.getElementById('pdpHeroImg').src = ps; document.getElementById('previewStripImg').src = ps;
+  document.getElementById('adminProductPreview').src = ps;
+  buildCarousel();
+}
+
+// ═══════════ TEXT REFRESH ═══════════
+var EL_MAP = {
+  logo: 'elLogo', homeBadge: 'elHomeBadge', homeActionText: 'elHomeAction',
+  homeTitle1: 'elHomeTitle', homeTitle2: 'elHomeTitle',
+  homeSectionTitle: 'elHomeSectionTitle',
+  homeFeature1Icon: 'elF1i', homeFeature1Title: 'elF1t', homeFeature1Desc: 'elF1d',
+  homeFeature2Icon: 'elF2i', homeFeature2Title: 'elF2t', homeFeature2Desc: 'elF2d',
+  homeFeature3Icon: 'elF3i', homeFeature3Title: 'elF3t', homeFeature3Desc: 'elF3d',
+  homeFeature4Icon: 'elF4i', homeFeature4Title: 'elF4t', homeFeature4Desc: 'elF4d',
+  homePreviewTitle: 'elHomePreviewTitle', homePreviewHint: 'elHomePreviewHint',
+  homePreviewPrice: 'elHomePreviewPrice',
+  brand: 'elBrand', productBadge: 'elProductBadge',
+  productTitle: 'elProductTitle', productSubtitle: 'elProductSubtitle',
+  priceCurrent: 'elPriceCurrent', priceOriginal: 'elPriceOriginal', priceTag: 'elPriceTag',
+  specSize: 'elSpecSize', specHeight: 'elSpecHeight', specWood: 'elSpecWood',
+  specBase: 'elSpecBase', specWeight: 'elSpecWeight', specLoad: 'elSpecLoad',
+  descDetail: 'elDescDetail', descCare: 'elDescCare', descShipping: 'elDescShipping',
+  profileName: 'elProfileName', profileTag: 'elProfileTag',
+  profileStatFavLabel: 'elProfileStatFavLabel', profileStatFootLabel: 'elProfileStatFootLabel', profileStatCouponLabel: 'elProfileStatCouponLabel',
+  profileGroup1Title: 'elProfileGroup1Title', profileGroup2Title: 'elProfileGroup2Title',
+  profileMenuOrderTitle: 'elProfileMenuOrderTitle', profileMenuOrderBadge: 'elProfileMenuOrderBadge',
+  profileMenuAddressTitle: 'elProfileMenuAddressTitle', profileMenuFavTitle: 'elProfileMenuFavTitle',
+  profileMenuAITitle: 'elProfileMenuAITitle', profileMenuAIBadge: 'elProfileMenuAIBadge',
+  profileMenuAdminTitle: 'elProfileMenuAdminTitle',
+  profileMenuAboutTitle: 'elProfileMenuAboutTitle', profileMenuAboutBadge: 'elProfileMenuAboutBadge'
+};
+function refreshAllContent() {
+  Object.keys(EL_MAP).forEach(function(key) {
+    var el = document.getElementById(EL_MAP[key]); if (!el) return;
+    if (key === 'homeActionText') {
+      el.innerHTML = getText(key) + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>';
+    } else if (key === 'homeTitle1' || key === 'homeTitle2') {
+      document.getElementById('elHomeTitle').innerHTML = getText('homeTitle1') + '<br>' + getText('homeTitle2');
+    } else { el.textContent = getText(key); }
+  });
+  // Refresh category page product card
+  var cn = document.getElementById('elCatProductName'); if (cn) cn.textContent = getText('productTitle');
+  var cd = document.getElementById('elCatProductDesc'); if (cd) cd.textContent = getText('productSubtitle');
+  var cp = document.getElementById('elCatProductPrice'); if (cp) cp.textContent = getText('priceCurrent');
+}
+
+// ═══════════ ADMIN TAB SWITCHING ═══════════
+function switchAdminTab(name) {
+  document.querySelectorAll('#adminOverlay .admin-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('#adminOverlay .admin-section').forEach(function(s) { s.classList.remove('visible'); });
+  var tab = document.querySelector('#adminOverlay .admin-tab[onclick*="' + name + '"]');
+  if (tab) tab.classList.add('active');
+  var section = document.getElementById('admin-tab-' + name); if (section) section.classList.add('visible');
+  if (name !== 'images') populateTextForms();
+}
+function populateTextForms() {
+  document.querySelectorAll('#adminOverlay input[data-key], #adminOverlay textarea[data-key]').forEach(function(inp) {
+    inp.value = getText(inp.getAttribute('data-key'));
+  });
+}
+function saveAllTextEdits() {
+  document.querySelectorAll('#adminOverlay input[data-key], #adminOverlay textarea[data-key]').forEach(function(inp) {
+    setText(inp.getAttribute('data-key'), inp.value);
+  });
+  refreshAllContent(); showToast('文案已保存');
+}
+function resetAllContent() {
+  localStorage.removeItem('side-table-texts');
+  localStorage.removeItem('side-table-images');
+  resetCarouselImages();
+  localStorage.removeItem(PRODUCTS_KEY);
+  // Re-seed default side table
+  addProduct({ category:'side-table', name:'北欧胡桃木边几 · 布鲁姆', subtitle:'北美FAS级黑胡桃木 / 拉丝黄铜几何底座 / 斯堪的纳维亚极简设计', price:'¥1,280', priceOriginal:'¥1,680', priceTag:'7.6折', badge:'新品首发', image:'product.png', specs:{ size:'45 cm', height:'55 cm', wood:'北美黑胡桃木', base:'拉丝黄铜 / 钢', weight:'6.8 kg', load:'30 kg' }, descDetail:'选用北美 FAS 级黑胡桃木，木纹细腻流畅，保留天然纹理的独特美感。表面采用德国欧诗木木蜡油涂装，零甲醛、可接触食物级安全标准。几何黄铜底座经过 12 道手工拉丝工艺，呈现温润的哑光质感。', descCare:'避免长时间阳光直射，以防木材变色。清洁时使用柔软干布轻轻擦拭。', descShipping:'全国 200+ 城市免费配送入户，下单后 3-7 个工作日送达。' });
+  refreshAllContent(); refreshAllImages(); populateTextForms(); renderAdminProductList(); renderCategoryProducts(); showToast('全部内容已恢复默认');
+}
+
+// ═══════════ CAROUSEL ═══════════
+var carouselIndex = 0, carouselTimer = null, carouselProgressTimer = null;
+var carouselPaused = false, carouselInterval = 4000;
+
+function buildCarousel() {
+  var images = getCarouselImages();
+  var track = document.getElementById('carouselTrack');
+  var dots = document.getElementById('carouselDots');
+  var counter = document.getElementById('carouselCounter');
+  if (!track || !dots) return;
+  // Build slides
+  track.innerHTML = '';
+  images.forEach(function(src, i) {
+    var slide = document.createElement('div');
+    slide.className = 'carousel-slide' + (i === 0 ? ' active' : '');
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = '场景图 ' + (i + 1);
+    img.loading = 'eager';
+    img.onload = function() { this.style.opacity = '1'; };
+    img.style.opacity = '0';
+    slide.appendChild(img);
+    track.appendChild(slide);
+    if (i === 0) track.style.transform = '';
+  });
+  // Build dots
+  dots.innerHTML = '';
+  images.forEach(function(_, i) {
+    var dot = document.createElement('div');
+    dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('role', 'button');
+    dot.setAttribute('aria-label', '第' + (i + 1) + '张');
+    dot.onclick = function(e) { e.stopPropagation(); goToSlide(i); };
+    dots.appendChild(dot);
+  });
+  // Update counter
+  if (counter) counter.textContent = (carouselIndex + 1) + '/' + images.length;
+  // Ensure active slide
+  carouselIndex = Math.min(carouselIndex, images.length - 1);
+  setCarouselPosition(carouselIndex, false);
+  resetCarouselAutoPlay();
+}
+
+function setCarouselPosition(idx, animate) {
+  var track = document.getElementById('carouselTrack');
+  var dots = document.getElementById('carouselDots');
+  if (!track) return;
+  track.style.transition = animate ? '' : 'none';
+  track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+  if (!animate) { track.offsetHeight; track.style.transition = 'transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94)'; }
+  if (dots) {
+    dots.querySelectorAll('.carousel-dot').forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+  }
+}
+
+function goToSlide(idx) {
+  var images = getCarouselImages();
+  if (idx < 0) idx = images.length - 1;
+  if (idx >= images.length) idx = 0;
+  carouselIndex = idx;
+  setCarouselPosition(idx, true);
+  // Update active slide for ken burns
+  document.querySelectorAll('.carousel-slide').forEach(function(s, i) { s.classList.toggle('active', i === idx); });
+  resetCarouselAutoPlay();
+  // Update counter
+  var counter = document.getElementById('carouselCounter');
+  if (counter) counter.textContent = (idx + 1) + '/' + images.length;
+}
+
+function carouselNext() {
+  var images = getCarouselImages();
+  if (images.length <= 1) return;
+  goToSlide(carouselIndex + 1);
+}
+function carouselPrev() {
+  var images = getCarouselImages();
+  if (images.length <= 1) return;
+  goToSlide(carouselIndex - 1);
+}
+
+function resetCarouselAutoPlay() {
+  clearTimeout(carouselTimer);
+  clearInterval(carouselProgressTimer);
+  var images = getCarouselImages();
+  if (images.length <= 1 || carouselPaused) return;
+  // Progress bar animation
+  var progress = document.getElementById('carouselProgress');
+  if (progress) {
+    var startTime = Date.now();
+    progress.style.transition = 'none';
+    progress.style.width = '0%';
+    // Force reflow
+    progress.offsetHeight;
+    carouselProgressTimer = setInterval(function() {
+      var elapsed = Date.now() - startTime;
+      var pct = Math.min((elapsed / carouselInterval) * 100, 100);
+      progress.style.transition = 'width 0.12s linear';
+      progress.style.width = pct + '%';
+      if (pct >= 100) clearInterval(carouselProgressTimer);
+    }, 50);
+  }
+  // Auto-advance
+  carouselTimer = setTimeout(function() {
+    carouselNext();
+  }, carouselInterval);
+}
+
+// Swipe support
+(function() {
+  var wrap = document.getElementById('homeCarousel');
+  if (!wrap) return setTimeout(arguments.callee, 200);
+  var startX = 0, startY = 0, moved = false;
+  wrap.addEventListener('touchstart', function(e) {
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY; moved = false;
+    carouselPaused = true; clearTimeout(carouselTimer); clearInterval(carouselProgressTimer);
+    var p = document.getElementById('carouselProgress'); if (p) p.style.transition = 'none'; p.style.width = '0%';
+  }, {passive: true});
+  wrap.addEventListener('touchmove', function(e) {
+    var dx = e.touches[0].clientX - startX;
+    var dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) { moved = true; e.preventDefault(); }
+  }, {passive: false});
+  wrap.addEventListener('touchend', function(e) {
+    carouselPaused = false;
+    if (moved) {
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) { dx < 0 ? carouselNext() : carouselPrev(); }
+      else { resetCarouselAutoPlay(); }
+    } else { resetCarouselAutoPlay(); }
+  });
+  // Pause on hover (desktop)
+  wrap.addEventListener('mouseenter', function() { carouselPaused = true; clearTimeout(carouselTimer); clearInterval(carouselProgressTimer); });
+  wrap.addEventListener('mouseleave', function() { carouselPaused = false; resetCarouselAutoPlay(); });
+})();
+
+// ═══════════ TOAST ═══════════
+var toastTimer;
+function showToast(msg) {
+  var toast = document.getElementById('toast');
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2000);
+}
+
+// ═══════════ LOGIN / AUTH ═══════════
+function showAdminOverlay() {
+  var overlay = document.getElementById('adminOverlay');
+  document.getElementById('tabBar').classList.add('hidden');
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+  populateTextForms(); renderCarouselAdmin(); renderAdminProductList(); switchAdminTab('images');
+}
+
+function showLogin() {
+  var overlay = document.getElementById('loginOverlay');
+  overlay.classList.add('open');
+  var inp = document.getElementById('adminPasswordInput');
+  inp.value = '';
+  inp.classList.remove('error');
+  document.getElementById('loginError').classList.remove('show');
+  setTimeout(function() { inp.focus(); }, 350);
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('open');
+}
+
+function submitLogin() {
+  var inp = document.getElementById('adminPasswordInput');
+  var pw = inp.value.trim();
+  if (!pw) { inp.classList.add('error'); document.getElementById('loginError').classList.add('show'); return; }
+  if (adminLogin(pw)) {
+    closeLogin();
+    showAdminOverlay();
+    showToast('登录成功，欢迎进入后台');
+  } else {
+    inp.classList.add('error');
+    inp.value = '';
+    document.getElementById('loginError').classList.add('show');
+    setTimeout(function() { inp.focus(); }, 50);
+  }
+}
+
+function togglePasswordVisibility() {
+  var inp = document.getElementById('adminPasswordInput');
+  var offIcon = document.getElementById('eyeOffIcon');
+  var onIcon = document.getElementById('eyeOnIcon');
+  if (inp.type === 'password') {
+    inp.type = 'text'; offIcon.style.display = 'none'; onIcon.style.display = '';
+  } else {
+    inp.type = 'password'; offIcon.style.display = ''; onIcon.style.display = 'none';
+  }
+}
+
+function doLogout() {
+  if (!confirm('确定要退出管理后台吗？')) return;
+  adminLogout();
+  closeOverlay();
+  showToast('已安全退出后台');
+}
+
+function openPwModal() {
+  document.getElementById('pwModalOverlay').classList.add('open');
+  document.getElementById('pwOld').value = '';
+  document.getElementById('pwNew').value = '';
+  document.getElementById('pwConfirm').value = '';
+  setTimeout(function() { document.getElementById('pwOld').focus(); }, 300);
+}
+
+function closePwModal() {
+  document.getElementById('pwModalOverlay').classList.remove('open');
+}
+
+function submitChangePassword() {
+  var oldPass = document.getElementById('pwOld').value.trim();
+  var newPass = document.getElementById('pwNew').value.trim();
+  var confirmPass = document.getElementById('pwConfirm').value.trim();
+  if (!oldPass || !newPass || !confirmPass) { showToast('请填写所有密码字段'); return; }
+  if (newPass.length < 4) { showToast('新密码至少需要4位字符'); return; }
+  if (newPass !== confirmPass) { showToast('两次输入的新密码不一致'); return; }
+  if (changePassword(oldPass, newPass)) {
+    closePwModal();
+    showToast('密码修改成功！请妥善保管');
+  } else {
+    showToast('当前密码错误，修改失败');
+  }
+}
+
+// ═══════════ NEW PRODUCT WIZARD ═══════════
+var wizardCurrentStep = 1;
+var wizardRefImage = null;
+var wizardCategory = 'side-table'; // category key
+var wizardCategoryName = '边几'; // display name
+var wizardEditId = null; // non-null when editing existing product
+
+function handleRefUpload(input) {
+  var file = input.files[0]; if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('请选择图片文件'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    wizardRefImage = e.target.result;
+    document.getElementById('refPreviewImg').src = wizardRefImage;
+    document.getElementById('refUploadZone').style.display = 'none';
+    document.getElementById('refPreviewWrap').style.display = '';
+    document.getElementById('wizBtn1').disabled = false;
+    // Auto-fill product name placeholder
+    if (file.name) {
+      var base = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, function(l){return l.toUpperCase();});
+      if (!document.getElementById('wizName').value) document.getElementById('wizName').placeholder = base + ' · 新品';
+    }
+  };
+  reader.readAsDataURL(file); input.value = '';
+}
+
+function clearRefImage() {
+  wizardRefImage = null;
+  document.getElementById('refUploadZone').style.display = '';
+  document.getElementById('refPreviewWrap').style.display = 'none';
+  document.getElementById('wizBtn1').disabled = true;
+}
+
+function selectWizCategory(cat, el) {
+  wizardCategory = cat;
+  var chips = document.getElementById('wizCategoryChips');
+  if (chips) chips.querySelectorAll('.wizard-prompt-chip').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+
+function wizardGoStep(step) {
+  if (step < 1 || step > 3) return;
+  wizardCurrentStep = step;
+  // Update step indicators
+  document.querySelectorAll('#wizardSteps .wizard-step-dot').forEach(function(dot) {
+    var s = parseInt(dot.getAttribute('data-step'));
+    dot.classList.remove('active', 'done');
+    if (s < step) dot.classList.add('done');
+    if (s === step) dot.classList.add('active');
+    // Update step 3 label based on mode
+    if (s === 3) {
+      dot.querySelector('.wizard-step-label').textContent = wizardEditId ? '保存修改' : '上架发布';
+    }
+  });
+  // Show/hide panels
+  document.querySelectorAll('#admin-tab-wizard .wizard-panel').forEach(function(p) { p.classList.remove('active'); });
+  var panel = document.getElementById('wiz-step' + step);
+  if (panel) { panel.classList.add('active'); panel.scrollIntoView({behavior:'smooth',block:'start'}); }
+  
+  // Step 2: show image preview from ref image
+  if (step === 2) {
+    var step2Img = document.getElementById('wizStep2Img');
+    var step2Label = document.getElementById('wizStep2Label');
+    if (wizardRefImage) {
+      step2Img.src = wizardRefImage;
+      step2Img.style.display = '';
+      step2Label.textContent = '产品主图（导入的参考图）';
+    } else {
+      step2Img.style.display = 'none';
+      step2Label.textContent = '未导入产品图片，可返回上一步导入';
+    }
+    // Update edit badge and button text
+    var badge = document.getElementById('wizEditBadge');
+    var nextBtn = document.getElementById('wizBtnNext');
+    if (wizardEditId) {
+      if (badge) badge.style.display = '';
+      if (nextBtn) nextBtn.textContent = '下一步：保存修改 →';
+    } else {
+      if (badge) badge.style.display = 'none';
+      if (nextBtn) nextBtn.textContent = '下一步：预览发布 →';
+    }
+  }
+  
+  // Step 3: populate preview
+  if (step === 3) {
+    document.getElementById('pubName').textContent = document.getElementById('wizName').value || '未命名产品';
+    document.getElementById('pubDesc').textContent = document.getElementById('wizSubtitle').value || '未填写副标题';
+    document.getElementById('pubPrice').textContent = '¥' + (document.getElementById('wizPrice').value || '0');
+    document.getElementById('pubThumb').src = wizardRefImage || 'product.png';
+    // Update publish card for edit mode
+    var pubIcon = document.querySelector('.wizard-publish-card .publish-icon');
+    var pubTitle = document.querySelector('.wizard-publish-card h3');
+    var pubSummary = document.querySelector('.wizard-publish-card .publish-summary');
+    var pubBtn = document.querySelector('.wizard-publish-card .admin-btn.save');
+    if (wizardEditId) {
+      if (pubIcon) pubIcon.textContent = '✏️';
+      if (pubTitle) pubTitle.textContent = '确认修改商品';
+      if (pubSummary) pubSummary.textContent = '修改后的内容将更新到产品列表，用户可立即看到变更。';
+      if (pubBtn) pubBtn.textContent = '💾 保存修改';
+      document.getElementById('pubHardware').textContent = '产品主图：' + (wizardRefImage && wizardRefImage !== 'product.png' ? '使用已导入图片' : '默认图片');
+    } else {
+      if (pubIcon) pubIcon.textContent = '🎉';
+      if (pubTitle) pubTitle.textContent = '确认发布新品';
+      if (pubSummary) pubSummary.textContent = '以下内容将作为新商品上架到产品列表，用户可在分类页和购物车中看到。';
+      if (pubBtn) pubBtn.textContent = '🚀 确认上架';
+      document.getElementById('pubHardware').textContent = '使用参考图作为产品主图';
+    }
+  }
+}
+
+function publishNewProduct() {
+  var name = document.getElementById('wizName').value.trim();
+  var subtitle = document.getElementById('wizSubtitle').value.trim();
+  var price = document.getElementById('wizPrice').value.trim();
+  if (!name) { showToast('请填写产品名称'); wizardGoStep(2); return; }
+  if (!price) { showToast('请填写产品售价'); wizardGoStep(2); return; }
+
+  var origPrice = document.getElementById('wizOrigPrice').value.trim();
+  var tag = document.getElementById('wizTag').value.trim();
+  var desc = document.getElementById('wizDesc').value.trim();
+  var care = document.getElementById('wizCare').value.trim();
+  var shipping = document.getElementById('wizShipping').value.trim();
+  var s1 = document.getElementById('wizSpec1').value.trim();
+  var s2 = document.getElementById('wizSpec2').value.trim();
+  var s3 = document.getElementById('wizSpec3').value.trim();
+  var s4 = document.getElementById('wizSpec4').value.trim();
+
+  var productImage = wizardRefImage || 'product.png';
+  var productData = {
+    category: wizardCategory || 'side-table',
+    name: name,
+    subtitle: subtitle,
+    price: '¥' + price,
+    priceOriginal: origPrice ? '¥' + origPrice : '',
+    priceTag: tag || '新品',
+    image: productImage,
+    specs: {
+      size: s1 || '45 cm',
+      height: s2 || '55 cm',
+      wood: s3 || '北美黑胡桃木',
+      base: s4 || '拉丝黄铜 / 钢',
+      weight: '6.8 kg',
+      load: '30 kg'
+    },
+    descDetail: desc || '精选优质原材，匠心工艺打造。',
+    descCare: care || '避免阳光直射，用干布清洁。',
+    descShipping: shipping || '全国免费配送，支持7天无理由退换。'
+  };
+  // Only set badge for new products; keep existing badge when editing
+  if (!wizardEditId) productData.badge = '新品上架';
+
+  if (wizardEditId) {
+    // Edit existing product
+    updateProduct(wizardEditId, productData);
+    showToast('✅ 商品信息已保存修改');
+  } else {
+    // Add new product
+    addProduct(productData);
+  }
+
+  // Also update default product view
+  if (wizardRefImage) setProductImage(wizardRefImage);
+  setText('productTitle', name);
+  setText('productSubtitle', subtitle);
+  setText('priceCurrent', '¥' + price);
+  setText('priceOriginal', origPrice ? '¥' + origPrice : '');
+  setText('priceTag', tag || '新品');
+  if (!wizardEditId) setText('productBadge', '新品上架');
+  if (desc) setText('descDetail', desc);
+  if (care) setText('descCare', care);
+  if (shipping) setText('descShipping', shipping);
+  if (s1) setText('specSize', s1);
+  if (s2) setText('specHeight', s2);
+  if (s3) setText('specWood', s3);
+  if (s4) setText('specBase', s4);
+
+  refreshAllContent();
+  refreshAllImages();
+  refreshCartBadge();
+  renderCategoryProducts();
+  renderAdminProductList();
+  var catName = CATEGORY_NAMES[wizardCategory] || wizardCategory;
+
+  // Reset wizard
+  resetWizard();
+  wizardGoStep(1);
+}
+
+function resetWizard() {
+  wizardEditId = null;
+  wizardRefImage = null;
+  wizardCategory = 'side-table';
+  wizardCategoryName = '边几';
+  document.getElementById('refUploadZone').style.display = '';
+  document.getElementById('refPreviewWrap').style.display = 'none';
+  document.getElementById('wizBtn1').disabled = true;
+  // Reset category chips
+  var wizChips = document.getElementById('wizCategoryChips');
+  if (wizChips) {
+    wizChips.querySelectorAll('.wizard-prompt-chip').forEach(function(c, i) { c.classList.toggle('selected', i === 0); });
+  }
+  // Clear wizard form
+  ['wizName','wizSubtitle','wizPrice','wizOrigPrice','wizTag','wizDesc','wizCare','wizShipping','wizSpec1','wizSpec2','wizSpec3','wizSpec4'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  // Clear step 2 image preview
+  var step2Img = document.getElementById('wizStep2Img');
+  if (step2Img) { step2Img.src = ''; step2Img.style.display = 'none'; }
+  var step2Label = document.getElementById('wizStep2Label');
+  if (step2Label) step2Label.textContent = '未导入产品图片';
+  // Hide edit badge
+  var badge = document.getElementById('wizEditBadge');
+  if (badge) badge.style.display = 'none';
+}
+
+function editAdminProduct(id) {
+  var p = getProduct(id);
+  if (!p) return;
+  
+  // Switch to wizard tab
+  document.querySelectorAll('#adminOverlay .admin-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('#adminOverlay .admin-section').forEach(function(s) { s.classList.remove('visible'); });
+  var tab = document.querySelector('#adminOverlay .admin-tab[onclick*="wizard"]');
+  if (tab) tab.classList.add('active');
+  var section = document.getElementById('admin-tab-wizard');
+  if (section) section.classList.add('visible');
+  
+  // Set edit mode
+  wizardEditId = id;
+  
+  // Load product image
+  wizardRefImage = p.image;
+  wizardCategory = p.category;
+  wizardCategoryName = CATEGORY_NAMES[p.category] || p.category;
+  
+  // Show image in step 1
+  document.getElementById('refUploadZone').style.display = 'none';
+  document.getElementById('refPreviewWrap').style.display = '';
+  document.getElementById('refPreviewImg').src = wizardRefImage;
+  document.getElementById('wizBtn1').disabled = false;
+  
+  // Set category chips
+  var wizChips = document.getElementById('wizCategoryChips');
+  if (wizChips) {
+    wizChips.querySelectorAll('.wizard-prompt-chip').forEach(function(c) {
+      var cat = c.getAttribute('onclick');
+      var isSelected = cat && cat.indexOf("'" + wizardCategory + "'") >= 0;
+      c.classList.toggle('selected', isSelected);
+    });
+  }
+  
+  // Fill form
+  document.getElementById('wizName').value = p.name || '';
+  document.getElementById('wizSubtitle').value = p.subtitle || '';
+  document.getElementById('wizPrice').value = (p.price || '').replace('¥', '');
+  document.getElementById('wizOrigPrice').value = (p.priceOriginal || '').replace('¥', '');
+  document.getElementById('wizTag').value = p.priceTag || '';
+  document.getElementById('wizDesc').value = p.descDetail || '';
+  document.getElementById('wizCare').value = p.descCare || '';
+  document.getElementById('wizShipping').value = p.descShipping || '';
+  if (p.specs) {
+    document.getElementById('wizSpec1').value = p.specs.size || '';
+    document.getElementById('wizSpec2').value = p.specs.height || '';
+    document.getElementById('wizSpec3').value = p.specs.wood || '';
+    document.getElementById('wizSpec4').value = p.specs.base || '';
+  }
+  
+  // Go to step 2 directly for editing
+  wizardGoStep(2);
+  showToast('正在编辑：' + p.name);
+}
+
+// Override switchAdminTab to handle wizard
+var _origSwitchAdminTab = switchAdminTab;
+switchAdminTab = function(name) {
+  if (name === 'wizard') {
+    // Reset wizard state
+    resetWizard();
+    // Manual tab switching
+    document.querySelectorAll('#adminOverlay .admin-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('#adminOverlay .admin-section').forEach(function(s) { s.classList.remove('visible'); });
+    var tab = document.querySelector('#adminOverlay .admin-tab[onclick*="wizard"]');
+    if (tab) tab.classList.add('active');
+    var section = document.getElementById('admin-tab-wizard'); if (section) section.classList.add('visible');
+    wizardGoStep(1);
+    return;
+  }
+  _origSwitchAdminTab(name);
+};
+
+// ═══════════ CAROUSEL ADMIN ═══════════
+function renderCarouselAdmin() {
+  var container = document.getElementById('carouselAdminList');
+  if (!container) return;
+  var images = getCarouselImages();
+  container.innerHTML = '';
+  images.forEach(function(src, i) {
+    var item = document.createElement('div');
+    item.style.cssText = 'position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden;border:2px solid var(--border);flex-shrink:0;';
+    item.innerHTML = '<img src="' + src + '" style="width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="carouselReplaceImage(' + i + ')" title="点击替换">' +
+      '<div style="position:absolute;top:2px;right:2px;width:20px;height:20px;background:rgba(0,0,0,0.55);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:white;font-size:11px;line-height:1;" onclick="event.stopPropagation();carouselRemoveImage(' + i + ')">✕</div>';
+    container.appendChild(item);
+  });
+}
+
+function carouselRemoveImage(idx) {
+  var images = getCarouselImages();
+  if (images.length <= 1) { showToast('至少保留 1 张轮播图'); return; }
+  images.splice(idx, 1);
+  setCarouselImages(images);
+  if (carouselIndex >= images.length) carouselIndex = images.length - 1;
+  renderCarouselAdmin();
+  buildCarousel();
+  showToast('轮播图已删除');
+}
+
+function carouselReplaceImage(idx) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.onchange = function() {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var images = getCarouselImages();
+      images[idx] = e.target.result;
+      setCarouselImages(images);
+      renderCarouselAdmin();
+      buildCarousel();
+      showToast('轮播图已替换');
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function carouselResetAll() {
+  resetCarouselImages();
+  carouselIndex = 0;
+  renderCarouselAdmin();
+  buildCarousel();
+  showToast('轮播图已恢复默认');
+}
+
+// ═══════════ INIT ═══════════
+refreshAllContent();
+refreshAllImages();
+refreshCartBadge();
+renderCategoryProducts();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+</script>
+</body>
+</html>
