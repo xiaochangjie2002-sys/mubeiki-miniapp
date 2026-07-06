@@ -156,7 +156,7 @@ function resetAllTexts() {
 // ── Password Auth Store ──
 var ADMIN_KEY = 'side-table-admin-pass';
 var ADMIN_SESSION = 'side-table-admin-session';
-var DEFAULT_PASSWORD = '12346';
+var DEFAULT_PASSWORD = '123456';
 
 function hashString(str) {
   var hash = 0;
@@ -167,6 +167,14 @@ function hashString(str) {
   }
   return 'wb_' + Math.abs(hash).toString(36);
 }
+
+// Migrate old default password (12346 → 123456)
+(function() {
+  var oldHash = localStorage.getItem(ADMIN_KEY);
+  if (oldHash && oldHash === hashString('12346')) {
+    localStorage.removeItem(ADMIN_KEY);
+  }
+})();
 
 function getStoredPassword() {
   return localStorage.getItem(ADMIN_KEY) || hashString(DEFAULT_PASSWORD);

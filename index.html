@@ -1543,8 +1543,8 @@ function switchTab(name) {
 // ═══════════ OVERLAY NAVIGATION ═══════════
 function openOverlay(name) {
   if (name === 'admin') {
-    if (isAdminLoggedIn()) { showAdminOverlay(); }
-    else { showLogin(); }
+    // Always require password verification before entering admin
+    showLogin();
     return;
   }
   var overlay = document.getElementById('productOverlay');
