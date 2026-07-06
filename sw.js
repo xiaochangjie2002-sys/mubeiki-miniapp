@@ -1,4 +1,4 @@
-var CACHE_NAME = 'mubeiki-v1';
+var CACHE_NAME = 'mubeiki-v2';
 var urlsToCache = [
   '/index.html',
   '/admin.js',
