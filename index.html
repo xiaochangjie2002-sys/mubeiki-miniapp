@@ -1046,7 +1046,7 @@ input[type="file"] { display: none; }
           <span class="profile-menu-badge" id="elProfileMenuAIBadge">在线</span>
           <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
-        <div class="profile-menu-item" onclick="openOverlay('admin')">
+        <div class="profile-menu-item" id="elProfileMenuAdminItem" onclick="openOverlay('admin')" style="display:none;">
           <div class="profile-menu-icon admin">⚙️</div>
           <div class="profile-menu-text" id="elProfileMenuAdminTitle">内容管理后台</div>
           <svg class="profile-menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -2033,6 +2033,10 @@ function refreshAllContent() {
   var cn = document.getElementById('elCatProductName'); if (cn) cn.textContent = getText('productTitle');
   var cd = document.getElementById('elCatProductDesc'); if (cd) cd.textContent = getText('productSubtitle');
   var cp = document.getElementById('elCatProductPrice'); if (cp) cp.textContent = getText('priceCurrent');
+
+  // Show/hide admin entry on profile page based on login status
+  var adminItem = document.getElementById('elProfileMenuAdminItem');
+  if (adminItem) adminItem.style.display = isAdminLoggedIn() ? '' : 'none';
 }
 
 // ═══════════ ADMIN TAB SWITCHING ═══════════
@@ -2240,6 +2244,7 @@ function submitLogin() {
     closeLogin();
     showAdminOverlay();
     showToast('登录成功，欢迎进入后台');
+    refreshAllContent(); // update profile admin menu visibility
   } else {
     inp.classList.add('error');
     inp.value = '';
@@ -2262,6 +2267,7 @@ function togglePasswordVisibility() {
 function doLogout() {
   if (!confirm('确定要退出管理后台吗？')) return;
   adminLogout();
+  refreshAllContent(); // hide profile admin menu
   closeOverlay();
   showToast('已安全退出后台');
 }
